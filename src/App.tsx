@@ -39,8 +39,6 @@ const PROJECTS: Project[] = [
     stack: ["JavaScript Vanilla", "HTML", "CSS", "Firebase Auth", "Firebase Firestore", "Firebase Hosting", "Gemini API", "PWA", "3 Servidores"],
     metrics: [
       { label: "Servidores activos", value: "×3" },
-      { label: "Score Lighthouse", value: "96" },
-      { label: "Carga inicial", value: "<1.4s" },
     ],
     accent: "#c4b5f0",
     category: "flagship",
@@ -58,8 +56,6 @@ const PROJECTS: Project[] = [
       "E-commerce con catálogo dinámico en Firestore con actualizaciones en tiempo real, carrito persistente y checkout optimizado con deeplink directo a WhatsApp Business con mensaje preformateado. Panel de administración sin código para gestión autónoma del negocio.",
     stack: ["React", "Firebase Firestore", "Firebase Hosting", "WhatsApp Business API", "Tailwind CSS"],
     metrics: [
-      { label: "Conversión", value: "+3.2×" },
-      { label: "Tiempo al carrito", value: "28s" },
       { label: "Productos activos", value: "120+" },
     ],
     accent: "#f0a8bf",
@@ -79,8 +75,6 @@ const PROJECTS: Project[] = [
     stack: ["TypeScript", "HTML", "CSS", "Figma", "Diseño de marca", "UX Writing"],
     metrics: [
       { label: "Alimentos salvados", value: "∞" },
-      { label: "Alertas a tiempo", value: "72h antes" },
-      { label: "Mobile score", value: "98" },
     ],
     accent: "#8fc7f0",
     category: "flagship",
@@ -117,10 +111,7 @@ const PROJECTS: Project[] = [
       "Investigación académica completa sobre hábitos de consumo de anime en población universitaria de Cartagena (n=350). Análisis comparativo de 3 modelos de streaming (Crunchyroll, Netflix, webs abiertas) que reveló 4 arquetipos de usuario: El Explorador, El Seguidor, El Organizador y El Casual. Traducción de hallazgos en producto: centralización de catálogo/reproducción/seguimiento, biblioteca personal con estados (viendo/completado/pendiente/favorito), filtros específicos (género/año/estudio) y funciones de IA para búsqueda contextual, historial conectado, lenguaje natural y afinidad narrativa. AniZen convierte dispersión en centralización, seguimiento en biblioteca y búsqueda en descubrimiento.",
     stack: ["UX Research", "Data Analysis", "User Personas", "Gemini API", "Firebase", "React", "Node.js", "IA Recomendaciones", "UX Writing", "Design Systems"],
     metrics: [
-      { label: "Muestra universitaria", value: "n=350" },
-      { label: "Plataformas analizadas", value: "3 modelos" },
       { label: "Arquetipos identificados", value: "4 perfiles" },
-      { label: "Capas de arquitectura", value: "5 niveles" },
     ],
     accent: "#d0a8f0",
     category: "flagship",
@@ -137,11 +128,7 @@ const PROJECTS: Project[] = [
     solution:
       "Extensión que inyecta CSS personalizado sobre WhatsApp Web para cambiar completamente la paleta de colores: negro puro de fondo, textos de alto contraste y acentos rediseñados. Mejora visual inmediata sin tocar ningún dato ni funcionalidad de la app.",
     stack: ["CSS", "JavaScript", "Chrome Extension API"],
-    metrics: [
-      { label: "Colores rediseñados", value: "100%" },
-      { label: "Funcionalidad", value: "Intacta" },
-      { label: "Compatibilidad", value: "Chrome/Edge" },
-    ],
+    metrics: [],
     accent: "#9fe0b8",
     category: "lab",
     repoUrl: "https://github.com/SantiagoCN69/Extencion-WP-WEB-Black-pure",
@@ -156,11 +143,7 @@ const PROJECTS: Project[] = [
     solution:
       "Extensión que inyecta CSS sobre Academusoft para transformar su apariencia en una versión moderna, limpia y más usable. Mismo sistema, mismos datos, diferente experiencia visual. Sin modificar el backend ni la funcionalidad original.",
     stack: ["CSS", "JavaScript", "Chrome Extension API"],
-    metrics: [
-      { label: "Interfaz", value: "Modernizada" },
-      { label: "Backend", value: "Sin tocar" },
-      { label: "Instalación", value: "1 clic" },
-    ],
+    metrics: [],
     accent: "#f0c25e",
     category: "lab",
     repoUrl: "https://github.com/SantiagoCN69/Extencion-Academusoft",
@@ -853,22 +836,6 @@ function LabCard({ project }: { project: Project }) {
             />
           </div>
         )}
-        <div className="flex items-center justify-end mb-4">
-          <span
-            className="font-mono-display text-xs px-2 py-0.5"
-            style={{
-              border: `1px solid ${project.accent}`,
-              color: project.accent,
-              fontSize: "0.6rem",
-              letterSpacing: "0.1em",
-              boxShadow: hovered ? `0 0 10px ${project.accent}40` : "none",
-              transition: "all 0.3s ease"
-            }}
-          >
-            LAB
-          </span>
-        </div>
-
         <h3
           className="font-display font-bold text-lg mb-1 leading-tight"
           style={{
@@ -890,6 +857,7 @@ function LabCard({ project }: { project: Project }) {
         </p>
 
         {/* Metrics mini */}
+        {project.metrics.length > 0 && (
         <div className="flex flex-col gap-2 mb-5">
           {project.metrics.map((m, idx) => (
             <div
@@ -923,6 +891,7 @@ function LabCard({ project }: { project: Project }) {
             </div>
           ))}
         </div>
+        )}
 
         <p
           className="text-xs leading-relaxed mb-5"
@@ -1298,11 +1267,9 @@ function About() {
               className="font-display font-bold leading-tight"
               style={{ fontSize: "clamp(1.4rem, 3vw, 2rem)", letterSpacing: "-0.02em" }}
             >
-              No soy solo un developer.
+              Estudiante de Diseño Interactivo que construye productos web
               <br />
-              No soy solo un diseñador.
-              <br />
-              <span style={{ color: "var(--primary)" }}>Soy el puente entre los dos.</span>
+              <span style={{ color: "var(--primary)" }}>de punta a punta: del diseño en Figma al despliegue en producción.</span>
             </p>
           </div>
           <div className="grid grid-cols-2 gap-4">
