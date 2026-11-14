@@ -1,4 +1,25 @@
 import { useEffect, useRef, useState } from "react";
+import type { IconType } from "react-icons";
+import {
+  SiReact,
+  SiTypescript,
+  SiJavascript,
+  SiHtml5,
+  SiCss,
+  SiVite,
+  SiTailwindcss,
+  SiNodedotjs,
+  SiExpress,
+  SiFirebase,
+  SiPostgresql,
+  SiFigma,
+  SiWhatsapp,
+  SiGooglechrome,
+  SiGooglegemini,
+  SiPwa,
+} from "react-icons/si";
+import { FaLinkedin } from "react-icons/fa";
+import { FiMail } from "react-icons/fi";
 
 
 // ─── GitHub icon ──────────────────────────────────────────────────────────────
@@ -7,6 +28,46 @@ function GitHubIcon({ size = 14 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.604-3.369-1.342-3.369-1.342-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
     </svg>
+  );
+}
+
+// ─── Tech icons ───────────────────────────────────────────────────────────────
+const TECH_ICONS: Record<string, { icon: IconType; color: string }> = {
+  React: { icon: SiReact, color: "#61DAFB" },
+  TypeScript: { icon: SiTypescript, color: "#3178C6" },
+  JavaScript: { icon: SiJavascript, color: "#F7DF1E" },
+  "JavaScript Vanilla": { icon: SiJavascript, color: "#F7DF1E" },
+  HTML: { icon: SiHtml5, color: "#E34F26" },
+  CSS: { icon: SiCss, color: "#264DE4" },
+  Vite: { icon: SiVite, color: "#646CFF" },
+  "Tailwind CSS": { icon: SiTailwindcss, color: "#06B6D4" },
+  "Node.js": { icon: SiNodedotjs, color: "#5FA04E" },
+  Express: { icon: SiExpress, color: "#FFFFFF" },
+  Firebase: { icon: SiFirebase, color: "#F57C00" },
+  "Firebase Auth": { icon: SiFirebase, color: "#F57C00" },
+  "Firebase Firestore": { icon: SiFirebase, color: "#F57C00" },
+  "Firebase Hosting": { icon: SiFirebase, color: "#F57C00" },
+  Firestore: { icon: SiFirebase, color: "#F57C00" },
+  FCM: { icon: SiFirebase, color: "#F57C00" },
+  PostgreSQL: { icon: SiPostgresql, color: "#4169E1" },
+  Figma: { icon: SiFigma, color: "#F24E1E" },
+  "WhatsApp Business API": { icon: SiWhatsapp, color: "#25D366" },
+  "Chrome Extension API": { icon: SiGooglechrome, color: "#4285F4" },
+  "Chrome Extensions": { icon: SiGooglechrome, color: "#4285F4" },
+  "Gemini API": { icon: SiGooglegemini, color: "#8E75B2" },
+  PWA: { icon: SiPwa, color: "#6366F1" },
+};
+
+function TechIcon({ label, size = 11, active = false }: { label: string; size?: number; active?: boolean }) {
+  const tech = TECH_ICONS[label];
+  if (!tech) return null;
+  const Icon = tech.icon;
+  return (
+    <Icon
+      size={size}
+      color={active ? tech.color : "currentColor"}
+      style={{ flexShrink: 0, transition: "color 0.2s ease" }}
+    />
   );
 }
 
@@ -54,7 +115,7 @@ const PROJECTS: Project[] = [
       "Negocio local con ventas 100% presenciales y catálogo disperso en imágenes de WhatsApp. El 70% de leads se perdía por fricción en el proceso de compra y ausencia de canal digital estructurado.",
     solution:
       "E-commerce con catálogo dinámico en Firestore con actualizaciones en tiempo real, carrito persistente y checkout optimizado con deeplink directo a WhatsApp Business con mensaje preformateado. Panel de administración sin código para gestión autónoma del negocio.",
-    stack: ["React", "Firebase Firestore", "Firebase Hosting", "WhatsApp Business API", "Tailwind CSS"],
+    stack: ["JavaScript", "Firebase Firestore", "Firebase Hosting", "WhatsApp Business API", "Tailwind CSS"],
     metrics: [
       { label: "Productos activos", value: "120+" },
     ],
@@ -619,7 +680,7 @@ function ProjectCard({ project }: { project: Project }) {
           {project.stack.map((s, idx) => (
             <span
               key={s}
-              className="skill-tag"
+              className="skill-tag inline-flex items-center gap-1.5"
               style={{
                 transition: "all 0.2s ease",
                 borderColor: hovered ? project.accent : "var(--border)",
@@ -628,6 +689,7 @@ function ProjectCard({ project }: { project: Project }) {
                 transitionDelay: `${idx * 30}ms`
               }}
             >
+              <TechIcon label={s} active={hovered} />
               {s}
             </span>
           ))}
@@ -904,7 +966,7 @@ function LabCard({ project }: { project: Project }) {
           {project.stack.slice(0, 3).map((s, idx) => (
             <span
               key={s}
-              className="font-mono-display"
+              className="font-mono-display inline-flex items-center gap-1"
               style={{
                 fontSize: "0.6rem",
                 letterSpacing: "0.05em",
@@ -917,6 +979,7 @@ function LabCard({ project }: { project: Project }) {
                 transitionDelay: `${idx * 30}ms`
               }}
             >
+              <TechIcon label={s} size={10} active={hovered} />
               {s}
             </span>
           ))}
@@ -1197,6 +1260,8 @@ function Motion() {
 
 // ─── Stack & Animation Recommendations ────────────────────────────────────────
 function Stack() {
+  const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
+
   return (
     <Section id="stack" aria-labelledby="stack-heading">
       <SectionLabel text="// Stack técnico" />
@@ -1229,7 +1294,14 @@ function Stack() {
               </p>
               <div className="flex flex-wrap gap-2">
                 {items.map((s) => (
-                  <span key={s} className="skill-tag" style={{ color: "var(--foreground)" }}>
+                  <span
+                    key={s}
+                    className="skill-tag inline-flex items-center gap-1.5"
+                    style={{ color: "var(--foreground)" }}
+                    onMouseEnter={() => setHoveredSkill(s)}
+                    onMouseLeave={() => setHoveredSkill(null)}
+                  >
+                    <TechIcon label={s} active={hoveredSkill === s} />
                     {s}
                   </span>
                 ))}
@@ -1435,9 +1507,9 @@ function ContactForm() {
 // ─── Contact ──────────────────────────────────────────────────────────────────
 function Contact() {
   const links = [
-    { label: "GitHub", handle: "@SantiagoCN69", href: "https://github.com/SantiagoCN69" },
-    { label: "LinkedIn", handle: "Santiago Cardona Nossa", href: "https://www.linkedin.com/in/santiago-cardona-nossa/" },
-    { label: "Email", handle: "santiago@email.com", href: "mailto:santiago@email.com" },
+    { label: "GitHub", handle: "@SantiagoCN69", href: "https://github.com/SantiagoCN69", icon: <GitHubIcon size={16} /> },
+    { label: "LinkedIn", handle: "Santiago Cardona Nossa", href: "https://www.linkedin.com/in/santiago-cardona-nossa/", icon: <FaLinkedin size={16} /> },
+    { label: "Email", handle: "santiago@email.com", href: "mailto:santiago@email.com", icon: <FiMail size={16} /> },
   ];
 
   return (
@@ -1483,14 +1555,17 @@ function Contact() {
                     ((e.currentTarget as HTMLElement).style.borderColor = "var(--border)")
                   }
                 >
-                  <div>
-                    <p
-                      className="font-mono-display text-xs tracking-widest uppercase mb-0.5"
-                      style={{ color: "var(--muted-foreground)" }}
-                    >
-                      {l.label}
-                    </p>
-                    <p className="font-mono-display text-sm font-bold">{l.handle}</p>
+                  <div className="flex items-center gap-3">
+                    <span style={{ color: "var(--primary)", display: "flex" }}>{l.icon}</span>
+                    <div>
+                      <p
+                        className="font-mono-display text-xs tracking-widest uppercase mb-0.5"
+                        style={{ color: "var(--muted-foreground)" }}
+                      >
+                        {l.label}
+                      </p>
+                      <p className="font-mono-display text-sm font-bold">{l.handle}</p>
+                    </div>
                   </div>
                   <span
                     className="font-mono-display text-lg transition-transform duration-200 group-hover:translate-x-1"
