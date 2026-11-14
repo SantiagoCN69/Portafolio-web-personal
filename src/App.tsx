@@ -1040,7 +1040,7 @@ const ANIMATIONS: Animation[] = [
     id: "motion-01",
     title: "Baile",
     description:
-      "Pieza de rotoscopia: trazado fotograma a fotograma sobre video de referencia. Describe aquí el concepto, el estilo y el objetivo de la animación.",
+      "Pieza de rotoscopia: trazado fotograma a fotograma sobre video de referencia.",
     gif: "/animaciones-gifs/baile.gif",
     accent: "#c4b5f0",
     tool: "Rotoscopia",
@@ -1049,7 +1049,7 @@ const ANIMATIONS: Animation[] = [
     id: "motion-02",
     title: "Pokémon",
     description:
-      "Pieza de animación tradicional creada frame a frame. Describe aquí el concepto, el estilo y el objetivo de la animación.",
+      "Pieza de animación tradicional creada frame a frame.",
     gif: "/animaciones-gifs/pokemon.gif",
     accent: "#f0a8bf",
     tool: "Animación tradicional",
