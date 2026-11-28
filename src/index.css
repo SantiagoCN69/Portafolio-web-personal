@@ -30,7 +30,7 @@
   --foreground: #f2f2f8;
   --card: #0d0d17;
   --card-foreground: #f2f2f8;
-  --primary: #8b7cff;
+  --primary: #3d8bff;
   --primary-foreground: #0a0a14;
   --secondary: #12121e;
   --secondary-foreground: #c8c8d8;
@@ -39,7 +39,7 @@
   --accent: #22d3ee;
   --accent-foreground: #062a33;
   --border: #1e1e2e;
-  --ring: #8b7cff;
+  --ring: #3d8bff;
   --radius: 14px;
 }
 
@@ -151,7 +151,7 @@ body::after {
   inset: 0;
   background: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, 50%),
-    var(--spotlight-color, rgba(139, 124, 255, 0.09)) 0%,
+    var(--spotlight-color, rgba(61,139,255, 0.09)) 0%,
     transparent 65%
   );
   opacity: 0;

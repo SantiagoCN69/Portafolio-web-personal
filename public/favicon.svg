@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
     <rect width="32" height="32" fill="#07070d"/>
     
-    <text x="16" y="17" font-family="'Space Grotesk', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="700" fill="#8b7cff" text-anchor="middle" dominant-baseline="central" letter-spacing="-0.5">SCN</text>
+    <text x="16" y="17" font-family="'Space Grotesk', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="700" fill="#3d8bff" text-anchor="middle" dominant-baseline="central" letter-spacing="-0.5">SCN</text>
   </svg>

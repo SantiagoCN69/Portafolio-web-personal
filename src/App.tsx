@@ -415,7 +415,7 @@ function Hero() {
       <div className="absolute inset-0 bg-grid" style={{ maskImage: "radial-gradient(ellipse 75% 65% at 50% 40%, black 30%, transparent 75%)", WebkitMaskImage: "radial-gradient(ellipse 75% 65% at 50% 40%, black 30%, transparent 75%)" }} />
       <div
         className="absolute top-1/4 -left-48 w-[560px] h-[560px] rounded-full animate-float-slow pointer-events-none"
-        style={{ background: "radial-gradient(circle, rgba(139,124,255,0.16) 0%, transparent 65%)", filter: "blur(40px)" }}
+        style={{ background: "radial-gradient(circle, rgba(61,139,255,0.16) 0%, transparent 65%)", filter: "blur(40px)" }}
       />
       <div
         className="absolute bottom-0 -right-48 w-[480px] h-[480px] rounded-full animate-float-slower pointer-events-none"
@@ -1158,7 +1158,7 @@ function ContactForm() {
     return (
       <div
         className="flex flex-col items-start gap-4 p-8 rounded-2xl"
-        style={{ border: "1px solid rgba(139,124,255,0.4)", background: "var(--card)" }}
+        style={{ border: "1px solid rgba(61,139,255,0.4)", background: "var(--card)" }}
       >
         <span className="font-mono text-[10px] tracking-[0.2em] uppercase" style={{ color: "var(--primary)" }}>
           Mensaje enviado
@@ -1249,7 +1249,7 @@ function Contact() {
       {/* Ambient glow */}
       <div
         className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] pointer-events-none"
-        style={{ background: "radial-gradient(ellipse, rgba(139,124,255,0.12) 0%, transparent 65%)", filter: "blur(40px)" }}
+        style={{ background: "radial-gradient(ellipse, rgba(61,139,255,0.12) 0%, transparent 65%)", filter: "blur(40px)" }}
       />
       <div ref={ref} className="reveal relative max-w-6xl mx-auto px-6 py-24 md:py-32">
         <div className="grid md:grid-cols-2 gap-16 items-start">
@@ -1278,8 +1278,8 @@ function Contact() {
                   className="group flex items-center justify-between p-4 rounded-xl transition-all duration-300"
                   style={{ border: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.02)" }}
                   onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(139,124,255,0.5)";
-                    (e.currentTarget as HTMLElement).style.background = "rgba(139,124,255,0.06)";
+                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(61,139,255,0.5)";
+                    (e.currentTarget as HTMLElement).style.background = "rgba(61,139,255,0.06)";
                   }}
                   onMouseLeave={(e) => {
                     (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.08)";
