@@ -19,8 +19,7 @@ import {
   SiPwa,
 } from "react-icons/si";
 import { FaLinkedin } from "react-icons/fa";
-import { FiMail } from "react-icons/fi";
-
+import { FiMail, FiArrowUpRight, FiArrowRight } from "react-icons/fi";
 
 // ─── GitHub icon ──────────────────────────────────────────────────────────────
 function GitHubIcon({ size = 14 }: { size?: number }) {
@@ -58,7 +57,7 @@ const TECH_ICONS: Record<string, { icon: IconType; color: string }> = {
   PWA: { icon: SiPwa, color: "#6366F1" },
 };
 
-function TechIcon({ label, size = 11, active = false }: { label: string; size?: number; active?: boolean }) {
+function TechIcon({ label, size = 12, active = false }: { label: string; size?: number; active?: boolean }) {
   const tech = TECH_ICONS[label];
   if (!tech) return null;
   const Icon = tech.icon;
@@ -79,7 +78,7 @@ interface Project {
   problem: string;
   solution: string;
   stack: string[];
-  metrics: { label: string; value: string }[];
+  metrics: { label: string; value?: string; icon?: IconType }[];
   accent: string;
   category: "flagship" | "lab";
   siteUrl?: string;
@@ -135,7 +134,7 @@ const PROJECTS: Project[] = [
       "Página de marca para Nouri, una app que permite registrar alimentos con su fecha de vencimiento y recibe alertas antes de que se pierdan. La landing comunica la propuesta con una narrativa emocional clara: cada alimento guardado es dinero y planeta salvado. Construida con TypeScript para garantizar la integridad del contenido dinámico y diseñada en Figma con identidad visual propia.",
     stack: ["TypeScript", "HTML", "CSS", "Figma", "Diseño de marca", "UX Writing"],
     metrics: [
-      { label: "Alimentos salvados", value: "∞" },
+      { label: "Prototipo en Figma", icon: SiFigma },
     ],
     accent: "#8fc7f0",
     category: "flagship",
@@ -172,7 +171,7 @@ const PROJECTS: Project[] = [
       "Investigación académica completa sobre hábitos de consumo de anime en población universitaria de Cartagena (n=350). Análisis comparativo de 3 modelos de streaming (Crunchyroll, Netflix, webs abiertas) que reveló 4 arquetipos de usuario: El Explorador, El Seguidor, El Organizador y El Casual. Traducción de hallazgos en producto: centralización de catálogo/reproducción/seguimiento, biblioteca personal con estados (viendo/completado/pendiente/favorito), filtros específicos (género/año/estudio) y funciones de IA para búsqueda contextual, historial conectado, lenguaje natural y afinidad narrativa. AniZen convierte dispersión en centralización, seguimiento en biblioteca y búsqueda en descubrimiento.",
     stack: ["UX Research", "Data Analysis", "User Personas", "Gemini API", "Firebase", "React", "Node.js", "IA Recomendaciones", "UX Writing", "Design Systems"],
     metrics: [
-      { label: "Arquetipos identificados", value: "4 perfiles" },
+      { label: "Proyecto de investigación", value: "Completa" },
     ],
     accent: "#d0a8f0",
     category: "flagship",
@@ -220,6 +219,42 @@ const SKILLS = {
   "DOM & Scripts": ["MutationObserver", "Chrome Extensions", "CSS Injection", "PWA"],
 };
 
+const SKILL_ENTRIES = Object.entries(SKILLS);
+
+// ─── Reveal on scroll ─────────────────────────────────────────────────────────
+function useReveal<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            el.classList.add("is-visible");
+            io.disconnect();
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return ref;
+}
+
+// ─── Spotlight hover (CSS vars --mx/--my) ─────────────────────────────────────
+function useSpotlight<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const onMouseMove = (e: React.MouseEvent<T>) => {
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  };
+  return { ref, onMouseMove };
+}
 
 // ─── Nav ──────────────────────────────────────────────────────────────────────
 function Nav() {
@@ -227,7 +262,7 @@ function Nav() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -244,27 +279,28 @@ function Nav() {
     <header
       className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
       style={{
-        borderBottom: scrolled ? "1px solid var(--border)" : "1px solid transparent",
-        background: scrolled ? "rgba(12,12,14,0.94)" : "transparent",
+        background: scrolled ? "rgba(7,7,13,0.75)" : "transparent",
         backdropFilter: scrolled ? "blur(16px)" : "none",
+        WebkitBackdropFilter: scrolled ? "blur(16px)" : "none",
+        borderBottom: scrolled ? "1px solid rgba(255,255,255,0.06)" : "1px solid transparent",
       }}
     >
-      <nav className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
+      <nav className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         <a
           href="#hero"
-          className="font-mono-display text-sm font-bold tracking-tight"
-          style={{ color: "var(--primary)" }}
+          className="font-display font-bold text-base tracking-tight"
+          style={{ color: "var(--foreground)" }}
           aria-label="Ir al inicio"
         >
-          SCN<span style={{ color: "var(--muted-foreground)" }}>.dev</span>
+          SCN<span style={{ color: "var(--primary)" }}>.dev</span>
         </a>
 
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden md:flex items-center gap-7">
           {links.map((l) => (
             <a
               key={l.label}
               href={l.href}
-              className="link-hover font-mono-display text-xs tracking-widest uppercase"
+              className="nav-link font-mono text-[11px] tracking-widest uppercase"
               style={{ color: "var(--muted-foreground)" }}
             >
               {l.label}
@@ -272,15 +308,11 @@ function Nav() {
           ))}
           <a
             href="#contact"
-            className="font-mono-display text-xs tracking-widest uppercase px-4 py-2 transition-all duration-200"
-            style={{ border: "1px solid var(--primary)", color: "var(--primary)" }}
-            onMouseEnter={(e) => {
-              (e.currentTarget as HTMLElement).style.background = "var(--primary)";
-              (e.currentTarget as HTMLElement).style.color = "var(--primary-foreground)";
-            }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLElement).style.background = "transparent";
-              (e.currentTarget as HTMLElement).style.color = "var(--primary)";
+            className="font-mono text-[11px] tracking-widest uppercase px-4 py-2 rounded-full transition-all duration-200"
+            style={{
+              background: "var(--foreground)",
+              color: "var(--background)",
+              fontWeight: 500,
             }}
           >
             Hablemos
@@ -291,6 +323,7 @@ function Nav() {
           className="md:hidden flex flex-col gap-1.5 p-1"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Abrir menú"
+          aria-expanded={menuOpen}
         >
           {[0, 1, 2].map((i) => (
             <span
@@ -315,13 +348,13 @@ function Nav() {
       {menuOpen && (
         <div
           className="md:hidden px-6 pb-6 flex flex-col gap-5"
-          style={{ background: "var(--background)", borderTop: "1px solid var(--border)" }}
+          style={{ background: "rgba(7,7,13,0.95)", backdropFilter: "blur(16px)", borderTop: "1px solid rgba(255,255,255,0.06)" }}
         >
           {links.map((l) => (
             <a
               key={l.label}
               href={l.href}
-              className="font-mono-display text-xs tracking-widest uppercase"
+              className="font-mono text-xs tracking-widest uppercase"
               style={{ color: "var(--muted-foreground)" }}
               onClick={() => setMenuOpen(false)}
             >
@@ -378,49 +411,48 @@ function Hero() {
       className="relative min-h-screen flex flex-col justify-center overflow-hidden"
       aria-labelledby="hero-heading"
     >
+      {/* Background layers */}
+      <div className="absolute inset-0 bg-grid" style={{ maskImage: "radial-gradient(ellipse 75% 65% at 50% 40%, black 30%, transparent 75%)", WebkitMaskImage: "radial-gradient(ellipse 75% 65% at 50% 40%, black 30%, transparent 75%)" }} />
       <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 80% 60% at 50% 50%, transparent 30%, var(--background) 100%)",
-        }}
+        className="absolute top-1/4 -left-48 w-[560px] h-[560px] rounded-full animate-float-slow pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(139,124,255,0.16) 0%, transparent 65%)", filter: "blur(40px)" }}
       />
       <div
-        className="absolute top-1/3 -left-40 w-[500px] h-[500px] rounded-full pointer-events-none"
-        style={{ background: "var(--primary)", opacity: 0.035, filter: "blur(100px)" }}
+        className="absolute bottom-0 -right-48 w-[480px] h-[480px] rounded-full animate-float-slower pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(34,211,238,0.10) 0%, transparent 65%)", filter: "blur(50px)" }}
       />
       <div
-        className="absolute bottom-1/4 -right-40 w-80 h-80 rounded-full pointer-events-none"
-        style={{ background: "var(--muted-foreground)", opacity: 0.025, filter: "blur(80px)" }}
+        className="absolute inset-x-0 bottom-0 h-40 pointer-events-none"
+        style={{ background: "linear-gradient(to top, var(--background), transparent)" }}
       />
 
-      <div className="relative max-w-6xl mx-auto px-6 pt-24 pb-20">
-        {/* Main headline — establishes hybrid identity in <3s */}
+      <div className="relative max-w-6xl mx-auto px-6 pt-32 pb-24 w-full">
+        {/* Headline */}
         <h1
           id="hero-heading"
-          className="font-display font-bold leading-none mb-4 animate-slide-up"
+          className="font-display font-bold leading-[0.95] mb-6 animate-hero-up"
           style={{
-            fontSize: "clamp(2.8rem, 9vw, 7.5rem)",
-            letterSpacing: "-0.03em",
-            animationDelay: "0.05s",
+            fontSize: "clamp(3rem, 10vw, 8.5rem)",
+            letterSpacing: "-0.04em",
+            animationDelay: "0.08s",
           }}
         >
-          <span style={{ color: "var(--foreground)" }}>Santiago</span>
+          Santiago
           <br />
           <span style={{ color: "var(--primary)" }}>Cardona</span>
-          <span style={{ color: "var(--foreground)" }}> Nossa.</span>
+          <span style={{ color: "var(--muted-foreground)" }}> Nossa.</span>
         </h1>
 
-        {/* Subhead — pitch profesional */}
+        {/* Subhead */}
         <p
-          className="font-mono-display text-base md:text-xl mb-3 animate-slide-up leading-snug"
+          className="text-base md:text-lg mb-4 animate-hero-up leading-relaxed"
           style={{
             color: "var(--muted-foreground)",
-            maxWidth: "52ch",
-            animationDelay: "0.15s",
+            maxWidth: "56ch",
+            animationDelay: "0.18s",
           }}
         >
-          Diseño Interactivo + Full Stack.{" "}
+          Diseño interactivo + full stack.{" "}
           <span style={{ color: "var(--foreground)" }}>
             Construyo interfaces que las personas entienden y código que los sistemas escalan.
           </span>
@@ -428,8 +460,8 @@ function Hero() {
 
         {/* Typed roles */}
         <p
-          className="font-mono-display text-sm md:text-base mb-10 animate-slide-up"
-          style={{ color: "var(--muted-foreground)", animationDelay: "0.22s", minHeight: "1.6rem" }}
+          className="font-mono text-sm md:text-base mb-10 animate-hero-up"
+          style={{ color: "var(--muted-foreground)", animationDelay: "0.26s", minHeight: "1.6rem" }}
         >
           <TypedText
             texts={[
@@ -444,356 +476,279 @@ function Hero() {
 
         {/* CTAs */}
         <div
-          className="flex flex-wrap gap-4 animate-slide-up"
-          style={{ animationDelay: "0.35s" }}
+          className="flex flex-wrap items-center gap-4 animate-hero-up"
+          style={{ animationDelay: "0.36s" }}
         >
           <a
             href="#projects"
-            className="font-mono-display text-xs tracking-widest uppercase px-6 py-3 font-bold transition-opacity duration-200"
-            style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
-            onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.opacity = "0.82")}
-            onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.opacity = "1")}
+            className="group inline-flex items-center gap-2 font-mono text-xs tracking-widest uppercase px-7 py-3.5 rounded-full font-medium transition-all duration-300"
+            style={{
+              background: "var(--foreground)",
+              color: "var(--background)",
+            }}
           >
-            Ver proyectos →
+            Ver proyectos
+            <FiArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
           </a>
           <a
             href="#contact"
-            className="font-mono-display text-xs tracking-widest uppercase px-6 py-3 transition-all duration-200"
-            style={{ border: "1px solid var(--border)", color: "var(--foreground)" }}
-            onMouseEnter={(e) =>
-              ((e.currentTarget as HTMLElement).style.borderColor = "var(--foreground)")
-            }
-            onMouseLeave={(e) =>
-              ((e.currentTarget as HTMLElement).style.borderColor = "var(--border)")
-            }
+            className="group inline-flex items-center gap-2 font-mono text-xs tracking-widest uppercase px-7 py-3.5 rounded-full transition-all duration-300"
+            style={{ border: "1px solid var(--border)", color: "var(--foreground)", background: "rgba(255,255,255,0.02)" }}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.3)";
+              (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.05)";
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLElement).style.borderColor = "var(--border)";
+              (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.02)";
+            }}
           >
             Contactar
+            <FiArrowUpRight size={14} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
         </div>
 
+        {/* Stats */}
+        <div
+          className="flex flex-wrap gap-x-10 gap-y-4 mt-16 animate-hero-up"
+          style={{ animationDelay: "0.48s" }}
+        >
+          {[
+            { value: "7+", label: "Proyectos" },
+            { value: "Full", label: "Stack" },
+            { value: "∞", label: "Curiosidad" },
+          ].map((s) => (
+            <div key={s.label}>
+              <div className="font-display font-bold text-2xl" style={{ color: "var(--foreground)" }}>{s.value}</div>
+              <div className="font-mono text-[10px] tracking-widest uppercase mt-1" style={{ color: "var(--muted-foreground)" }}>{s.label}</div>
+            </div>
+          ))}
+        </div>
       </div>
+
     </section>
   );
 }
 
-// ─── Section wrapper ──────────────────────────────────────────────────────────
-function Section({
-  id,
-  children,
-  className = "",
-  style = {},
-}: {
-  id: string;
-  children: React.ReactNode;
-  className?: string;
-  style?: React.CSSProperties;
-}) {
+// ─── Section helpers ──────────────────────────────────────────────────────────
+function SectionHeader({ title, description }: { title: React.ReactNode; description?: string }) {
+  const ref = useReveal<HTMLDivElement>();
   return (
-    <section id={id} className={`max-w-6xl mx-auto px-6 py-24 ${className}`} style={style}>
-      {children}
-    </section>
-  );
-}
-
-function SectionLabel({ text }: { text: string }) {
-  return (
-    <div className="flex items-center gap-4 mb-10">
-      <span
-        style={{
-          fontFamily: "var(--font-mono)",
-          fontSize: "0.7rem",
-          letterSpacing: "0.15em",
-          textTransform: "uppercase",
-          color: "var(--primary)",
-        }}
+    <div ref={ref} className="reveal mb-14 md:mb-16">
+      <h2
+        className="font-display font-bold leading-[1.02]"
+        style={{ fontSize: "clamp(2rem, 5vw, 3.6rem)", letterSpacing: "-0.03em" }}
       >
-        {text}
-      </span>
-      <div className="flex-1 h-px" style={{ background: "var(--border)" }} />
+        {title}
+      </h2>
+      {description && (
+        <p className="text-sm md:text-base leading-relaxed mt-5" style={{ color: "var(--muted-foreground)", maxWidth: "56ch" }}>
+          {description}
+        </p>
+      )}
     </div>
   );
-}
-
-// ─── Spotlight hover (efecto líquido que sigue al mouse con inercia) ──────────
-function useSpotlight(accent: string, active: boolean) {
-  const glowRef = useRef<HTMLDivElement>(null);
-  const target = useRef({ x: 0, y: 0 });
-  const current = useRef({ x: 0, y: 0 });
-
-  useEffect(() => {
-    if (!active) return;
-    const onMouseMove = (e: MouseEvent) => {
-      const card = glowRef.current?.parentElement;
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
-      target.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    };
-    window.addEventListener("mousemove", onMouseMove);
-    let raf = 0;
-    const tick = () => {
-      const el = glowRef.current;
-      const cur = current.current;
-      const tgt = target.current;
-      cur.x += (tgt.x - cur.x) * 0.07;
-      cur.y += (tgt.y - cur.y) * 0.07;
-      if (el) {
-        el.style.background = `radial-gradient(circle 340px at ${cur.x}px ${cur.y}px, ${accent}2e 0%, ${accent}14 30%, transparent 65%)`;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => {
-      window.removeEventListener("mousemove", onMouseMove);
-      cancelAnimationFrame(raf);
-    };
-  }, [active, accent]);
-
-  return { glowRef };
 }
 
 // ─── Project Card ─────────────────────────────────────────────────────────────
 function ProjectCard({ project }: { project: Project }) {
   const [expanded, setExpanded] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const { glowRef } = useSpotlight(project.accent, hovered);
+  const { ref, onMouseMove } = useSpotlight<HTMLDivElement>();
+  const headerRef = useReveal<HTMLDivElement>();
 
   return (
     <div
-      className="project-card"
+      ref={ref}
+      onMouseMove={onMouseMove}
+      className="spotlight-card rounded-2xl transition-all duration-500"
       style={{
         background: "var(--card)",
-        position: "relative",
-        overflow: "hidden",
-        borderColor: hovered ? project.accent : "var(--border)"
-      } as React.CSSProperties}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+        border: `1px solid ${expanded ? project.accent + "66" : "rgba(255,255,255,0.08)"}`,
+        boxShadow: expanded ? `0 20px 60px -20px ${project.accent}30` : "0 1px 2px rgba(0,0,0,0.3)",
+        ["--spotlight-color" as string]: project.accent + "1f",
+        transform: expanded ? "translateY(-2px)" : "none",
+      }}
     >
-      {/* Border accent line */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          top: 0,
-          bottom: 0,
-          width: "3px",
-          background: project.accent,
-          transform: "scaleY(0)",
-          transformOrigin: "bottom",
-          transition: "transform 0.3s ease",
-          boxShadow: `0 0 20px ${project.accent}`,
-        }}
-        className="border-accent-line"
-      />
+      {/* Image header */}
+      {project.image && (
+        <div className="relative overflow-hidden">
+          <img
+            src={project.image}
+            alt={`Captura de ${project.name}`}
+            className="w-full h-auto block transition-transform duration-700 ease-out"
+            style={{ transform: expanded ? "scale(1.02)" : "scale(1)" }}
+            loading="lazy"
+          />
+          <div
+            className="absolute inset-0"
+            style={{ background: `linear-gradient(to top, var(--card) 0%, transparent 45%)` }}
+          />
+        </div>
+      )}
 
-      <button
-        className="w-full text-left p-8 md:p-10 relative z-10"
-        onClick={() => setExpanded(!expanded)}
-        aria-expanded={expanded}
-      >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 mb-6">
-          <div>
-            <h3
-              className="font-display font-bold text-2xl md:text-3xl leading-tight"
-              style={{
-                letterSpacing: "-0.02em",
-                transition: "transform 0.3s ease",
-                transform: hovered ? "translateX(4px)" : "translateX(0)"
-              }}
-            >
+      <div className="p-6 md:p-8 relative z-10">
+        {/* Title row */}
+        <div className="flex items-start justify-between gap-4 mb-3">
+          <button
+            className="text-left flex-1"
+            onClick={() => setExpanded(!expanded)}
+            aria-expanded={expanded}
+          >
+            <h3 className="font-display font-bold text-2xl md:text-3xl leading-tight" style={{ letterSpacing: "-0.02em" }}>
               {project.name}
             </h3>
-            <p
-              className="font-mono-display text-xs mt-1.5 tracking-wide"
-              style={{
-                color: project.accent,
-                transition: "opacity 0.3s ease"
-              }}
-            >
+            <p className="font-mono text-[11px] mt-2 tracking-wide" style={{ color: project.accent }}>
               {project.tagline}
             </p>
-          </div>
-          <span
-            className="font-mono-display text-xl flex-shrink-0 mt-1 transition-all duration-300"
-            style={{
-              color: project.accent,
-              transform: expanded ? "rotate(45deg) scale(1.1)" : "rotate(0deg) scale(1)",
-              display: "inline-block"
-            }}
-          >
-            +
-          </span>
-        </div>
-
-        {project.image && (
-          <div
-            className="mb-6 overflow-hidden"
-            style={{ border: `1px solid ${project.accent}` }}
-          >
-            <img
-              src={project.image}
-              alt={`Captura de ${project.name}`}
-              className="w-full block"
-              style={{ display: "block" }}
-              loading="lazy"
-            />
-          </div>
-        )}
-
-        {/* Metrics with animation */}
-        <div
-          className={`grid gap-4 mb-6 ${
-            project.metrics.length >= 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"
-          }`}
-        >
-          {project.metrics.map((m, idx) => (
-            <div
-              key={m.label}
+          </button>
+          {project.siteUrl ? (
+            <a
+              href={project.siteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Abrir ${project.name}`}
+              className="flex items-center justify-center w-9 h-9 rounded-full flex-shrink-0 mt-1 transition-all duration-300"
               style={{
-                transition: "transform 0.3s ease",
-                transform: hovered ? "translateY(-2px)" : "translateY(0)",
-                transitionDelay: `${idx * 50}ms`
+                border: `1px solid ${project.accent}55`,
+                color: project.accent,
+              }}
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLElement).style.background = project.accent;
+                (e.currentTarget as HTMLElement).style.color = "#0a0a14";
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLElement).style.background = "transparent";
+                (e.currentTarget as HTMLElement).style.color = project.accent;
               }}
             >
-              <div
-                className="font-mono-display font-bold text-xl md:text-2xl"
-                style={{
-                  color: project.accent,
-                  transition: "all 0.3s ease"
-                }}
-              >
-                {m.value}
-              </div>
-              <div
-                className="font-mono-display text-xs tracking-wide mt-0.5 leading-tight"
-                style={{ color: "var(--muted-foreground)" }}
-              >
-                {m.label}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Stack with hover effects */}
-        <div className="flex flex-wrap gap-2">
-          {project.stack.map((s, idx) => (
-            <span
-              key={s}
-              className="skill-tag inline-flex items-center gap-1.5"
+              <FiArrowUpRight size={16} />
+            </a>
+          ) : (
+            <button
+              onClick={() => setExpanded(!expanded)}
+              aria-label={expanded ? "Cerrar detalles" : "Ver detalles"}
+              className="flex items-center justify-center w-9 h-9 rounded-full flex-shrink-0 mt-1 transition-all duration-300"
               style={{
-                transition: "all 0.2s ease",
-                borderColor: hovered ? project.accent : "var(--border)",
-                color: hovered ? project.accent : "var(--muted-foreground)",
-                transform: hovered ? "scale(1.05)" : "scale(1)",
-                transitionDelay: `${idx * 30}ms`
+                border: `1px solid ${expanded ? project.accent : "rgba(255,255,255,0.12)"}`,
+                color: project.accent,
+                transform: expanded ? "rotate(45deg)" : "rotate(0deg)",
+                background: expanded ? project.accent + "14" : "transparent",
               }}
             >
-              <TechIcon label={s} active={hovered} />
-              {s}
-            </span>
-          ))}
-        </div>
-      </button>
-
-      {/* Expanded detail */}
-      <div
-        className="overflow-hidden transition-all duration-500"
-        style={{ maxHeight: expanded ? "2000px" : "0" }}
-      >
-        <div
-          className="px-8 md:px-10 pb-10 pt-6"
-          style={{ borderTop: "1px solid var(--border)" }}
-        >
-          <div className="grid md:grid-cols-2 gap-8 mb-8">
-            <div>
-              <p
-                className="font-mono-display text-xs uppercase tracking-widest mb-3"
-                style={{ color: project.accent }}
-              >
-                // Problema
-              </p>
-              <p className="text-sm leading-relaxed" style={{ color: "var(--secondary-foreground)" }}>
-                {project.problem}
-              </p>
-            </div>
-            <div>
-              <p
-                className="font-mono-display text-xs uppercase tracking-widest mb-3"
-                style={{ color: project.accent }}
-              >
-                // Solución
-              </p>
-              <p className="text-sm leading-relaxed" style={{ color: "var(--secondary-foreground)" }}>
-                {project.solution}
-              </p>
-            </div>
-          </div>
-          {/* Action buttons */}
-          {(project.siteUrl || project.repoUrl) && (
-            <div className="flex flex-wrap gap-3">
-              {project.siteUrl && (
-                <a
-                  href={project.siteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-mono-display text-xs tracking-widest uppercase px-5 py-2.5 font-bold transition-all duration-200"
-                  style={{
-                    background: project.accent,
-                    color: "var(--primary-foreground)",
-                    boxShadow: hovered ? `0 4px 20px ${project.accent}40` : "none"
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.opacity = "0.82";
-                    (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)";
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.opacity = "1";
-                    (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-                  }}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  Probar ahora →
-                </a>
-              )}
-              {project.repoUrl && (
-                <a
-                  href={project.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 font-mono-display text-xs tracking-widest uppercase px-5 py-2.5 transition-all duration-200"
-                  style={{ border: "1px solid var(--border)", color: "var(--muted-foreground)" }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.borderColor = "var(--foreground)";
-                    (e.currentTarget as HTMLElement).style.color = "var(--foreground)";
-                    (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)";
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.borderColor = "var(--border)";
-                    (e.currentTarget as HTMLElement).style.color = "var(--muted-foreground)";
-                    (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-                  }}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <GitHubIcon size={13} />
-                  Ver código
-                </a>
-              )}
-            </div>
+              <FiArrowUpRight size={16} />
+            </button>
           )}
         </div>
+
+        {/* Metrics + stack — expand on click */}
+        <button
+          className="w-full text-left"
+          onClick={() => setExpanded(!expanded)}
+          aria-expanded={expanded}
+        >
+
+          {/* Metrics */}
+          {project.metrics.length > 0 && (
+            <div className="flex flex-wrap gap-x-8 gap-y-3 mt-5">
+              {project.metrics.map((m) => (
+                <div key={m.label}>
+                  <div className="font-display font-bold text-xl" style={{ color: project.accent }}>
+                    {m.icon ? <m.icon size={20} color={project.accent} aria-hidden="true" /> : m.value}
+                  </div>
+                  <div className="font-mono text-[10px] tracking-widest uppercase mt-0.5" style={{ color: "var(--muted-foreground)" }}>{m.label}</div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Stack */}
+          <div className="flex flex-wrap gap-2 mt-6">
+            {project.stack.slice(0, 6).map((s) => (
+              <span key={s} className="skill-tag">
+                <TechIcon label={s} size={11} />
+                {s}
+              </span>
+            ))}
+            {project.stack.length > 6 && (
+              <span className="skill-tag">+{project.stack.length - 6}</span>
+            )}
+          </div>
+        </button>
+
+        {/* Expanded detail */}
+        <div
+          className="overflow-hidden transition-all duration-500 ease-out"
+          style={{ maxHeight: expanded ? "2400px" : "0", opacity: expanded ? 1 : 0 }}
+        >
+          <div className="pt-7 mt-7" style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+            <div className="grid md:grid-cols-2 gap-8 mb-8">
+              <div>
+                <p className="font-mono text-[10px] tracking-[0.2em] uppercase mb-3" style={{ color: project.accent }}>
+                  El problema
+                </p>
+                <p className="text-sm leading-relaxed" style={{ color: "var(--secondary-foreground)" }}>{project.problem}</p>
+              </div>
+              <div>
+                <p className="font-mono text-[10px] tracking-[0.2em] uppercase mb-3" style={{ color: project.accent }}>
+                  La solución
+                </p>
+                <p className="text-sm leading-relaxed" style={{ color: "var(--secondary-foreground)" }}>{project.solution}</p>
+              </div>
+            </div>
+
+            {/* Full stack */}
+            <div className="flex flex-wrap gap-2 mb-8">
+              {project.stack.map((s) => (
+                <span key={s} className="skill-tag">
+                  <TechIcon label={s} size={11} />
+                  {s}
+                </span>
+              ))}
+            </div>
+
+            {(project.siteUrl || project.repoUrl) && (
+              <div className="flex flex-wrap gap-3">
+                {project.siteUrl && (
+                  <a
+                    href={project.siteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-2 font-mono text-[11px] tracking-widest uppercase px-5 py-2.5 rounded-full font-medium transition-all duration-300"
+                    style={{ background: project.accent, color: "#0a0a14" }}
+                    onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.filter = "brightness(1.15)")}
+                    onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.filter = "none")}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    Probar ahora
+                    <FiArrowUpRight size={13} />
+                  </a>
+                )}
+                {project.repoUrl && (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 font-mono text-[11px] tracking-widest uppercase px-5 py-2.5 rounded-full transition-all duration-300"
+                    style={{ border: "1px solid var(--border)", color: "var(--muted-foreground)" }}
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.3)";
+                      (e.currentTarget as HTMLElement).style.color = "var(--foreground)";
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLElement).style.borderColor = "var(--border)";
+                      (e.currentTarget as HTMLElement).style.color = "var(--muted-foreground)";
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <GitHubIcon size={13} />
+                    Ver código
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
-      <div
-        ref={glowRef}
-        style={{
-          position: "absolute",
-          inset: 0,
-          zIndex: 20,
-          pointerEvents: "none",
-          opacity: hovered ? 1 : 0,
-          transition: "opacity 0.3s ease",
-        }}
-      />
     </div>
   );
 }
@@ -801,215 +756,105 @@ function ProjectCard({ project }: { project: Project }) {
 // ─── Flagship Projects ────────────────────────────────────────────────────────
 function Projects() {
   const flagship = PROJECTS.filter((p) => p.category === "flagship");
+  const gridRef = useReveal<HTMLDivElement>();
 
   return (
-    <Section id="projects" aria-labelledby="projects-heading">
-      <SectionLabel text="// Casos de estudio" />
-      <h2
-        id="projects-heading"
-        className="font-display font-bold mb-4"
-        style={{ fontSize: "clamp(2rem, 5vw, 3.8rem)", letterSpacing: "-0.02em" }}
-      >
-        Proyectos que resuelven
-        <br />
-        <span style={{ color: "var(--primary)" }}>problemas reales.</span>
-      </h2>
-      <p
-        className="text-sm mb-12 leading-relaxed"
-        style={{ color: "var(--muted-foreground)", maxWidth: "50ch" }}
-      >
-        Casos con métricas de impacto medibles. Haz clic en cada tarjeta para ver el análisis completo Problema → Solución → Stack.
-      </p>
-      <div className="flex flex-col gap-4" role="list" aria-label="Lista de proyectos principales">
+    <section id="projects" className="max-w-6xl mx-auto px-6 py-24 md:py-32">
+      <SectionHeader
+        title={<>Proyectos que resuelven<br /><span style={{ color: "var(--primary)" }}>problemas reales.</span></>}
+        description="Productos completos con métricas de impacto. Haz clic en cada tarjeta para ver el análisis Problema → Solución → Stack."
+      />
+      <div ref={gridRef} className="reveal grid md:grid-cols-2 gap-5" style={{ transitionDelay: "0.1s" }}>
         {flagship.map((p) => (
           <ProjectCard key={p.id} project={p} />
         ))}
       </div>
-    </Section>
+    </section>
   );
 }
 
 // ─── UI Lab ───────────────────────────────────────────────────────────────────
 function Lab() {
   const lab = PROJECTS.filter((p) => p.category === "lab");
+  const ref = useReveal<HTMLDivElement>();
 
   return (
-    <section id="lab" style={{ background: "var(--muted)", borderTop: "1px solid var(--border)" }} aria-labelledby="lab-heading">
-      <Section id="lab-inner">
-        <SectionLabel text="// Laboratorio UI & Micro-herramientas" />
-        <div className="mb-12">
-          <h2
-            id="lab-heading"
-            className="font-display font-bold mb-4"
-            style={{ fontSize: "clamp(1.6rem, 3.5vw, 2.6rem)", letterSpacing: "-0.02em" }}
-          >
-            DOM Manipulation &{" "}
-            <span style={{ color: "var(--primary)" }}>Soluciones de Usabilidad.</span>
-          </h2>
-          <p
-            className="text-sm leading-relaxed"
-            style={{ color: "var(--muted-foreground)", maxWidth: "55ch" }}
-          >
-            Extensiones e inyecciones CSS/JS que demuestran comprensión profunda del DOM, las APIs del navegador y el diseño de UX como intervención quirúrgica —sin tocar el servidor.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-4" role="list" aria-label="Lista de proyectos de laboratorio">
+    <section
+      id="lab"
+      className="relative"
+      style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}
+      aria-labelledby="lab-heading"
+    >
+      <div className="max-w-6xl mx-auto px-6 py-24 md:py-32">
+        <SectionHeader
+          title={<>DOM manipulation &<br /><span style={{ color: "var(--primary)" }}>soluciones de usabilidad.</span></>}
+          description="Extensiones e inyecciones CSS/JS que demuestran comprensión profunda del DOM, las APIs del navegador y el diseño de UX como intervención quirúrgica."
+        />
+        <div ref={ref} className="reveal grid md:grid-cols-2 gap-5" style={{ transitionDelay: "0.1s" }}>
           {lab.map((p) => (
             <LabCard key={p.id} project={p} />
           ))}
         </div>
-      </Section>
+      </div>
     </section>
   );
 }
 
 function LabCard({ project }: { project: Project }) {
+  const { ref, onMouseMove } = useSpotlight<HTMLDivElement>();
   const [hovered, setHovered] = useState(false);
-  const { glowRef } = useSpotlight(project.accent, hovered);
 
   return (
     <div
-      className="p-7 transition-all duration-300"
-      style={{
-        border: `1px solid ${hovered ? project.accent : "var(--border)"}`,
-        background: "var(--card)",
-        transform: hovered ? "translateY(-4px)" : "none",
-        position: "relative",
-        overflow: "hidden"
-      }}
+      ref={ref}
+      onMouseMove={onMouseMove}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      className="spotlight-card rounded-2xl overflow-hidden transition-all duration-500"
+      style={{
+        background: "var(--card)",
+        border: `1px solid ${hovered ? project.accent + "55" : "rgba(255,255,255,0.08)"}`,
+        transform: hovered ? "translateY(-4px)" : "none",
+        ["--spotlight-color" as string]: project.accent + "1f",
+      }}
     >
-      <div className="relative z-10">
-        {project.image && (
-          <div
-            className="mb-5 overflow-hidden"
-            style={{
-              border: `1px solid ${project.accent}`,
-            }}
-          >
-            <img
-              src={project.image}
-              alt={`Captura de ${project.name}`}
-              className="w-full block"
-              style={{ display: "block" }}
-              loading="lazy"
-            />
-          </div>
-        )}
-        <h3
-          className="font-display font-bold text-lg mb-1 leading-tight"
-          style={{
-            letterSpacing: "-0.01em",
-            transition: "transform 0.3s ease",
-            transform: hovered ? "translateX(2px)" : "translateX(0)"
-          }}
-        >
-          {project.name}
-        </h3>
-        <p
-          className="font-mono-display text-xs mb-4 tracking-wide"
-          style={{
-            color: project.accent,
-            transition: "opacity 0.3s ease"
-          }}
-        >
-          {project.tagline}
-        </p>
-
-        {/* Metrics mini */}
-        {project.metrics.length > 0 && (
-        <div className="flex flex-col gap-2 mb-5">
-          {project.metrics.map((m, idx) => (
-            <div
-              key={m.label}
-              className="flex items-center justify-between gap-4"
-              style={{
-                transition: "transform 0.3s ease",
-                transform: hovered ? "translateX(2px)" : "translateX(0)",
-                transitionDelay: `${idx * 50}ms`
-              }}
-            >
-              <span
-                className="font-mono-display"
-                style={{
-                  fontSize: "0.65rem",
-                  color: "var(--muted-foreground)",
-                  letterSpacing: "0.05em"
-                }}
-              >
-                {m.label}
-              </span>
-              <span
-                className="font-mono-display font-bold text-sm flex-shrink-0"
-                style={{
-                  color: project.accent,
-                  transition: "all 0.3s ease"
-                }}
-              >
-                {m.value}
-              </span>
-            </div>
-          ))}
+      {project.image && (
+        <div className="relative overflow-hidden">
+          <img
+            src={project.image}
+            alt={`Captura de ${project.name}`}
+            className="w-full h-auto block transition-transform duration-700"
+            style={{ transform: hovered ? "scale(1.03)" : "scale(1)" }}
+            loading="lazy"
+          />
+          <div className="absolute inset-0" style={{ background: `linear-gradient(to top, var(--card) 20%, transparent 60%)` }} />
         </div>
-        )}
-
-        <p
-          className="text-xs leading-relaxed mb-5"
-          style={{ color: "var(--secondary-foreground)" }}
-        >
-          {project.solution.slice(0, 160)}…
+      )}
+      <div className="p-6 relative z-10">
+        <p className="font-mono text-[10px] tracking-[0.2em] uppercase mb-2" style={{ color: project.accent }}>{project.tagline}</p>
+        <h3 className="font-display font-bold text-xl mb-3" style={{ letterSpacing: "-0.01em" }}>{project.name}</h3>
+        <p className="text-sm leading-relaxed mb-5" style={{ color: "var(--secondary-foreground)" }}>
+          {project.solution.slice(0, 180)}…
         </p>
-
-        <div className="flex flex-wrap gap-1.5 mb-5">
-          {project.stack.slice(0, 3).map((s, idx) => (
-            <span
-              key={s}
-              className="font-mono-display inline-flex items-center gap-1"
-              style={{
-                fontSize: "0.6rem",
-                letterSpacing: "0.05em",
-                border: "1px solid var(--border)",
-                padding: "2px 8px",
-                transition: "all 0.2s ease",
-                borderColor: hovered ? project.accent : "var(--border)",
-                color: hovered ? project.accent : "var(--muted-foreground)",
-                transform: hovered ? "scale(1.05)" : "scale(1)",
-                transitionDelay: `${idx * 30}ms`
-              }}
-            >
-              <TechIcon label={s} size={10} active={hovered} />
+        <div className="flex flex-wrap gap-2 mb-5">
+          {project.stack.slice(0, 4).map((s) => (
+            <span key={s} className="skill-tag">
+              <TechIcon label={s} size={11} active={hovered} />
               {s}
             </span>
           ))}
         </div>
-
         {(project.siteUrl || project.repoUrl) && (
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex gap-2">
             {project.siteUrl && (
               <a
                 href={project.siteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono-display text-xs px-4 py-2 font-bold transition-all duration-200"
-                style={{
-                  background: project.accent,
-                  color: "var(--primary-foreground)",
-                  letterSpacing: "0.06em",
-                  textTransform: "uppercase",
-                  boxShadow: hovered ? `0 4px 15px ${project.accent}40` : "none"
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.opacity = "0.82";
-                  (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.opacity = "1";
-                  (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-                }}
+                className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-4 py-2 rounded-full transition-all duration-300"
+                style={{ background: project.accent, color: "#0a0a14", fontWeight: 500 }}
               >
-                Probar →
+                Probar <FiArrowUpRight size={11} />
               </a>
             )}
             {project.repoUrl && (
@@ -1017,47 +862,20 @@ function LabCard({ project }: { project: Project }) {
                 href={project.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-mono-display text-xs px-4 py-2 transition-all duration-200"
-                style={{
-                  border: "1px solid var(--border)",
-                  color: "var(--muted-foreground)",
-                  letterSpacing: "0.06em",
-                  textTransform: "uppercase",
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = project.accent;
-                  (e.currentTarget as HTMLElement).style.color = project.accent;
-                  (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = "var(--border)";
-                  (e.currentTarget as HTMLElement).style.color = "var(--muted-foreground)";
-                  (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-                }}
+                className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-4 py-2 rounded-full transition-all duration-300"
+                style={{ border: "1px solid var(--border)", color: "var(--muted-foreground)" }}
               >
-                <GitHubIcon size={12} />
-                Código
+                <GitHubIcon size={11} /> Código
               </a>
             )}
           </div>
         )}
       </div>
-      <div
-        ref={glowRef}
-        style={{
-          position: "absolute",
-          inset: 0,
-          zIndex: 20,
-          pointerEvents: "none",
-          opacity: hovered ? 1 : 0,
-          transition: "opacity 0.3s ease",
-        }}
-      />
     </div>
   );
 }
 
-// ─── Motion / Animation projects ──────────────────────────────────────────────
+// ─── Motion / Animation ───────────────────────────────────────────────────────
 interface Animation {
   id: string;
   title: string;
@@ -1089,9 +907,9 @@ const ANIMATIONS: Animation[] = [
 ];
 
 function AnimationCard({ animation }: { animation: Animation }) {
+  const { ref, onMouseMove } = useSpotlight<HTMLDivElement>();
   const [hovered, setHovered] = useState(false);
   const [lightbox, setLightbox] = useState(false);
-  const { glowRef } = useSpotlight(animation.accent, hovered);
 
   useEffect(() => {
     if (!lightbox) return;
@@ -1099,223 +917,145 @@ function AnimationCard({ animation }: { animation: Animation }) {
       if (e.key === "Escape") setLightbox(false);
     };
     window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
     };
   }, [lightbox]);
 
   return (
     <>
-    <div
-      className="transition-all duration-300"
-      style={{
-        border: `1px solid ${hovered ? animation.accent : "var(--border)"}`,
-        background: "var(--card)",
-        transform: hovered ? "translateY(-4px)" : "none",
-        position: "relative",
-        overflow: "hidden",
-      }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      {/* GIF / media */}
       <div
-        className="w-full overflow-hidden"
-        style={{ aspectRatio: "16 / 9", background: "#000", borderBottom: `1px solid ${hovered ? animation.accent : "var(--border)"}` }}
-      >
-        {animation.gif ? (
-          <img
-            src={animation.gif}
-            alt={animation.title}
-            className="w-full h-full object-contain cursor-zoom-in"
-            loading="lazy"
-            onClick={() => setLightbox(true)}
-          />
-        ) : (
-          <div
-            className="w-full h-full flex items-center justify-center"
-            style={{
-              border: "1px dashed var(--border)",
-              color: "var(--muted-foreground)",
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.7rem",
-              letterSpacing: "0.15em",
-              textTransform: "uppercase",
-            }}
-          >
-            GIF próximamente
-          </div>
-        )}
-      </div>
-
-      <div className="relative z-10 p-6">
-        <h3
-          className="font-display font-bold text-lg leading-tight mb-2"
-          style={{
-            letterSpacing: "-0.01em",
-            transition: "transform 0.3s ease",
-            transform: hovered ? "translateX(2px)" : "translateX(0)",
-          }}
-        >
-          {animation.title}
-        </h3>
-        <p
-          className="font-mono-display text-xs mb-3 tracking-wide"
-          style={{ color: animation.accent }}
-        >
-          {animation.tool}
-        </p>
-        <p className="text-xs leading-relaxed" style={{ color: "var(--secondary-foreground)" }}>
-          {animation.description}
-        </p>
-      </div>
-      <div
-        ref={glowRef}
+        ref={ref}
+        onMouseMove={onMouseMove}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        className="spotlight-card rounded-2xl overflow-hidden transition-all duration-500"
         style={{
-          position: "absolute",
-          inset: 0,
-          zIndex: 20,
-          pointerEvents: "none",
-          opacity: hovered ? 1 : 0,
-          transition: "opacity 0.3s ease",
+          background: "var(--card)",
+          border: `1px solid ${hovered ? animation.accent + "55" : "rgba(255,255,255,0.08)"}`,
+          transform: hovered ? "translateY(-4px)" : "none",
+          ["--spotlight-color" as string]: animation.accent + "1f",
         }}
-      />
-    </div>
-
-    {lightbox && animation.gif && (
-      <div
-        className="fixed inset-0 z-[100] flex items-center justify-center p-6"
-        style={{ background: "rgba(0,0,0,0.92)", backdropFilter: "blur(8px)" }}
-        onClick={() => setLightbox(false)}
-        role="dialog"
-        aria-modal="true"
-        aria-label={animation.title}
       >
-        <button
-          className="absolute top-5 right-5 font-mono-display text-2xl leading-none px-2 py-1 transition-colors duration-200"
-          style={{ color: "var(--muted-foreground)" }}
-          onClick={() => setLightbox(false)}
-          onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--foreground)")}
-          onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--muted-foreground)")}
-          aria-label="Cerrar"
+        <div
+          className="w-full overflow-hidden"
+          style={{ aspectRatio: "16 / 9", background: "#000", borderBottom: "1px solid rgba(255,255,255,0.06)" }}
         >
-          ✕
-        </button>
-        <figure
-          className="flex flex-col items-center gap-4 max-w-full"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <img
-            src={animation.gif}
-            alt={animation.title}
-            className="max-w-full max-h-[80vh] object-contain"
-            style={{ border: `1px solid ${animation.accent}` }}
-          />
-          <figcaption
-            className="font-mono-display text-xs tracking-widest uppercase"
-            style={{ color: animation.accent }}
-          >
-            {animation.title} · {animation.tool}
-          </figcaption>
-        </figure>
+          {animation.gif ? (
+            <img
+              src={animation.gif}
+              alt={animation.title}
+              className="w-full h-full object-contain cursor-zoom-in"
+              loading="lazy"
+              onClick={() => setLightbox(true)}
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center font-mono text-[10px] tracking-[0.2em] uppercase" style={{ color: "var(--muted-foreground)", border: "1px dashed var(--border)" }}>
+              GIF próximamente
+            </div>
+          )}
+        </div>
+        <div className="p-6 relative z-10">
+          <p className="font-mono text-[10px] tracking-[0.2em] uppercase mb-2" style={{ color: animation.accent }}>{animation.tool}</p>
+          <h3 className="font-display font-bold text-xl mb-2" style={{ letterSpacing: "-0.01em" }}>{animation.title}</h3>
+          <p className="text-sm leading-relaxed" style={{ color: "var(--secondary-foreground)" }}>{animation.description}</p>
+        </div>
       </div>
-    )}
+
+      {lightbox && animation.gif && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-6"
+          style={{ background: "rgba(0,0,0,0.92)", backdropFilter: "blur(8px)" }}
+          onClick={() => setLightbox(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={animation.title}
+        >
+          <button
+            className="absolute top-5 right-5 font-mono text-sm px-3 py-2 rounded-full transition-colors duration-200"
+            style={{ color: "var(--muted-foreground)", border: "1px solid var(--border)", background: "rgba(255,255,255,0.03)" }}
+            onClick={() => setLightbox(false)}
+            onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--foreground)")}
+            onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--muted-foreground)")}
+            aria-label="Cerrar"
+          >
+            ✕
+          </button>
+          <figure className="flex flex-col items-center gap-4 max-w-full" onClick={(e) => e.stopPropagation()}>
+            <img
+              src={animation.gif}
+              alt={animation.title}
+              className="max-w-full max-h-[80vh] object-contain rounded-xl"
+              style={{ border: `1px solid ${animation.accent}55` }}
+            />
+            <figcaption className="font-mono text-[10px] tracking-[0.2em] uppercase" style={{ color: animation.accent }}>
+              {animation.title} · {animation.tool}
+            </figcaption>
+          </figure>
+        </div>
+      )}
     </>
   );
 }
 
 function Motion() {
+  const ref = useReveal<HTMLDivElement>();
   return (
-    <section id="motion" style={{ borderTop: "1px solid var(--border)" }} aria-labelledby="motion-heading">
-      <Section id="motion-inner">
-        <SectionLabel text="// Animación" />
-        <div className="mb-12">
-          <h2
-            id="motion-heading"
-            className="font-display font-bold mb-4"
-            style={{ fontSize: "clamp(1.6rem, 3.5vw, 2.6rem)", letterSpacing: "-0.02em" }}
-          >
-            Animación{" "}
-            <span style={{ color: "var(--primary)" }}>& rotoscopia.</span>
-          </h2>
-          <p
-            className="text-sm leading-relaxed"
-            style={{ color: "var(--muted-foreground)", maxWidth: "55ch" }}
-          >
-            Piezas de animación tradicional y rotoscopia creadas frame a frame.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-4" role="list" aria-label="Lista de animaciones">
-          {ANIMATIONS.map((a) => (
-            <AnimationCard key={a.id} animation={a} />
-          ))}
-        </div>
-      </Section>
+    <section id="motion" className="max-w-6xl mx-auto px-6 py-24 md:py-32" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }} aria-labelledby="motion-heading">
+      <SectionHeader
+        title={<>Animación &<br /><span style={{ color: "var(--primary)" }}>rotoscopia.</span></>}
+        description="Piezas de animación tradicional y rotoscopia creadas frame a frame. Haz clic para ver en grande."
+      />
+      <div ref={ref} className="reveal grid md:grid-cols-2 gap-5" style={{ transitionDelay: "0.1s" }}>
+        {ANIMATIONS.map((a) => (
+          <AnimationCard key={a.id} animation={a} />
+        ))}
+      </div>
     </section>
   );
 }
 
-// ─── Stack & Animation Recommendations ────────────────────────────────────────
+// ─── Stack ────────────────────────────────────────────────────────────────────
 function Stack() {
+  const ref = useReveal<HTMLDivElement>();
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
 
   return (
-    <Section id="stack" aria-labelledby="stack-heading">
-      <SectionLabel text="// Stack técnico" />
-      <div className="grid md:grid-cols-2 gap-16 items-start mb-20">
-        <div>
-          <h2
-            id="stack-heading"
-            className="font-display font-bold mb-5"
-            style={{ fontSize: "clamp(2rem, 4vw, 3rem)", letterSpacing: "-0.02em" }}
+    <section id="stack" className="max-w-6xl mx-auto px-6 py-24 md:py-32" aria-labelledby="stack-heading">
+      <SectionHeader
+        title={<>Herramientas que uso<br /><span style={{ color: "var(--primary)" }}>a diario.</span></>}
+        description="Combino criterio de diseño (Figma, sistemas de diseño, accesibilidad WCAG) con ingeniería de software para construir productos que rinden bajo presión de usuarios reales."
+      />
+      <div ref={ref} className="reveal grid md:grid-cols-2 lg:grid-cols-3 gap-4" style={{ transitionDelay: "0.1s" }}>
+        {SKILL_ENTRIES.map(([category, items]) => (
+          <div
+            key={category}
+            className="rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1"
+            style={{ background: "var(--card)", border: "1px solid rgba(255,255,255,0.08)" }}
           >
-            Herramientas que uso
-            <br />
-            <span style={{ color: "var(--primary)" }}>a diario.</span>
-          </h2>
-          <p
-            className="text-sm leading-relaxed"
-            style={{ color: "var(--muted-foreground)", maxWidth: "38ch" }}
-          >
-            Combino criterio de diseño (Figma, sistemas de diseño, accesibilidad WCAG) con ingeniería de software para construir productos que rinden bajo presión de usuarios reales.
-          </p>
-        </div>
-        <div className="space-y-6">
-          {Object.entries(SKILLS).map(([category, items]) => (
-            <div key={category}>
-              <p
-                className="font-mono-display text-xs tracking-widest uppercase mb-2.5"
-                style={{ color: "var(--muted-foreground)" }}
-              >
-                {category}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {items.map((s) => (
-                  <span
-                    key={s}
-                    className="skill-tag inline-flex items-center gap-1.5"
-                    style={{ color: "var(--foreground)" }}
-                    onMouseEnter={() => setHoveredSkill(s)}
-                    onMouseLeave={() => setHoveredSkill(null)}
-                  >
-                    <TechIcon label={s} active={hoveredSkill === s} />
-                    {s}
-                  </span>
-                ))}
-              </div>
+            <p className="font-mono text-[10px] tracking-[0.2em] uppercase mb-5" style={{ color: "var(--muted-foreground)" }}>{category}</p>
+            <div className="flex flex-wrap gap-2">
+              {items.map((s) => (
+                <span
+                  key={s}
+                  className="skill-tag"
+                  style={{ color: hoveredSkill === s ? "var(--foreground)" : undefined }}
+                  onMouseEnter={() => setHoveredSkill(s)}
+                  onMouseLeave={() => setHoveredSkill(null)}
+                >
+                  <TechIcon label={s} size={12} active={hoveredSkill === s} />
+                  {s}
+                </span>
+              ))}
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
-
-    </Section>
+    </section>
   );
 }
 
-// ─── About strip ──────────────────────────────────────────────────────────────
+// ─── About ────────────────────────────────────────────────────────────────────
 function About() {
   const facts = [
     { label: "Formación", value: "Diseño Interactivo · Univ. del Tolima" },
@@ -1323,37 +1063,30 @@ function About() {
     { label: "Ubicación", value: "Ibagué, Colombia" },
     { label: "Modalidad", value: "Remoto · Freelance · Colaboraciones" },
   ];
+  const ref = useReveal<HTMLDivElement>();
 
   return (
-    <section style={{ borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)" }}>
-      <div className="max-w-6xl mx-auto px-6 py-16">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <div>
-            <p
-              className="font-mono-display text-xs tracking-widest uppercase mb-4"
-              style={{ color: "var(--primary)" }}
-            >
-              // Sobre mí
+    <section style={{ borderTop: "1px solid rgba(255,255,255,0.06)", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+      <div ref={ref} className="reveal max-w-6xl mx-auto px-6 py-20 md:py-28">
+        <div className="grid md:grid-cols-5 gap-12 items-center">
+          <div className="md:col-span-3">
+            <p className="font-mono text-[11px] tracking-[0.2em] uppercase mb-6" style={{ color: "var(--primary)" }}>
+              Sobre mí
             </p>
-            <p
-              className="font-display font-bold leading-tight"
-              style={{ fontSize: "clamp(1.4rem, 3vw, 2rem)", letterSpacing: "-0.02em" }}
-            >
-              Estudiante de Diseño Interactivo que construye productos web
-              <br />
-              <span style={{ color: "var(--primary)" }}>de punta a punta: del diseño en Figma al despliegue en producción.</span>
+            <p className="font-display font-bold leading-[1.15]" style={{ fontSize: "clamp(1.5rem, 3vw, 2.2rem)", letterSpacing: "-0.02em" }}>
+              Estudiante de Diseño Interactivo que construye productos web{" "}
+              <span style={{ color: "var(--primary)" }}>de punta a punta:</span> del diseño en Figma al despliegue en producción.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
             {facts.map((f) => (
-              <div key={f.label} className="p-4" style={{ border: "1px solid var(--border)" }}>
-                <p
-                  className="font-mono-display text-xs uppercase tracking-widest mb-1"
-                  style={{ color: "var(--muted-foreground)" }}
-                >
-                  {f.label}
-                </p>
-                <p className="font-mono-display text-xs font-bold leading-snug">{f.value}</p>
+              <div
+                key={f.label}
+                className="rounded-xl p-4 transition-colors duration-300"
+                style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)" }}
+              >
+                <p className="font-mono text-[9px] tracking-[0.18em] uppercase mb-2" style={{ color: "var(--muted-foreground)" }}>{f.label}</p>
+                <p className="text-sm font-medium leading-snug">{f.value}</p>
               </div>
             ))}
           </div>
@@ -1373,25 +1106,26 @@ function ContactForm() {
 
   const fieldStyle = (name: string): React.CSSProperties => ({
     width: "100%",
-    background: "var(--background)",
-    border: `1px solid ${focused === name ? "var(--primary)" : "var(--border)"}`,
+    background: "rgba(255,255,255,0.03)",
+    border: `1px solid ${focused === name ? "var(--primary)" : "rgba(255,255,255,0.09)"}`,
+    borderRadius: "12px",
     color: "var(--foreground)",
-    fontFamily: "var(--font-mono)",
-    fontSize: "0.8rem",
-    padding: "12px 14px",
+    fontFamily: "var(--font-sans)",
+    fontSize: "0.9rem",
+    padding: "13px 16px",
     outline: "none",
-    transition: "border-color 0.2s",
+    transition: "border-color 0.2s, background 0.2s",
     resize: "none",
   });
 
   const labelStyle: React.CSSProperties = {
     display: "block",
     fontFamily: "var(--font-mono)",
-    fontSize: "0.65rem",
-    letterSpacing: "0.12em",
+    fontSize: "0.62rem",
+    letterSpacing: "0.14em",
     textTransform: "uppercase",
     color: "var(--muted-foreground)",
-    marginBottom: "6px",
+    marginBottom: "7px",
   };
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -1423,16 +1157,13 @@ function ContactForm() {
   if (status === "success") {
     return (
       <div
-        className="flex flex-col items-start gap-3 p-8"
-        style={{ border: "1px solid var(--primary)", background: "var(--card)" }}
+        className="flex flex-col items-start gap-4 p-8 rounded-2xl"
+        style={{ border: "1px solid rgba(139,124,255,0.4)", background: "var(--card)" }}
       >
-        <span
-          className="font-mono-display text-xs tracking-widest uppercase"
-          style={{ color: "var(--primary)" }}
-        >
-          // Mensaje enviado
+        <span className="font-mono text-[10px] tracking-[0.2em] uppercase" style={{ color: "var(--primary)" }}>
+          Mensaje enviado
         </span>
-        <p className="font-display font-semibold text-xl" style={{ letterSpacing: "-0.01em" }}>
+        <p className="font-display font-semibold text-2xl" style={{ letterSpacing: "-0.02em" }}>
           Gracias por escribir.
           <br />
           <span style={{ color: "var(--primary)" }}>Te respondo pronto.</span>
@@ -1451,7 +1182,6 @@ function ContactForm() {
           onFocus={() => setFocused("name")} onBlur={() => setFocused(null)}
         />
       </div>
-
       <div>
         <label htmlFor="email" style={labelStyle}>Email</label>
         <input
@@ -1460,7 +1190,6 @@ function ContactForm() {
           onFocus={() => setFocused("email")} onBlur={() => setFocused(null)}
         />
       </div>
-
       <div>
         <label htmlFor="subject" style={labelStyle}>Asunto</label>
         <input
@@ -1469,7 +1198,6 @@ function ContactForm() {
           onFocus={() => setFocused("subject")} onBlur={() => setFocused(null)}
         />
       </div>
-
       <div>
         <label htmlFor="message" style={labelStyle}>Mensaje</label>
         <textarea
@@ -1481,24 +1209,22 @@ function ContactForm() {
       </div>
 
       {status === "error" && (
-        <p className="font-mono-display text-xs" style={{ color: "#f0a49a" }}>
-          {errorMsg}
-        </p>
+        <p className="font-mono text-xs" style={{ color: "#f0a49a" }}>{errorMsg}</p>
       )}
 
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="font-mono-display text-xs tracking-widest uppercase px-6 py-3 font-bold transition-opacity duration-200 self-start"
+        className="group inline-flex items-center justify-center gap-2 font-mono text-xs tracking-widest uppercase px-7 py-3.5 rounded-full font-medium transition-all duration-300 self-start"
         style={{
-          background: "var(--primary)",
-          color: "var(--primary-foreground)",
+          background: "var(--foreground)",
+          color: "var(--background)",
           opacity: status === "submitting" ? 0.6 : 1,
           cursor: status === "submitting" ? "not-allowed" : "pointer",
-          border: "none",
         }}
       >
-        {status === "submitting" ? "Enviando..." : "Enviar mensaje →"}
+        {status === "submitting" ? "Enviando..." : "Enviar mensaje"}
+        <FiArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
       </button>
     </form>
   );
@@ -1507,35 +1233,38 @@ function ContactForm() {
 // ─── Contact ──────────────────────────────────────────────────────────────────
 function Contact() {
   const links = [
-    { label: "GitHub", handle: "@SantiagoCN69", href: "https://github.com/SantiagoCN69", icon: <GitHubIcon size={16} /> },
-    { label: "LinkedIn", handle: "Santiago Cardona Nossa", href: "https://www.linkedin.com/in/santiago-cardona-nossa/", icon: <FaLinkedin size={16} /> },
-    { label: "Email", handle: "santiago@email.com", href: "mailto:santiago@email.com", icon: <FiMail size={16} /> },
+    { label: "GitHub", handle: "@SantiagoCN69", href: "https://github.com/SantiagoCN69", icon: <GitHubIcon size={18} /> },
+    { label: "LinkedIn", handle: "Santiago Cardona Nossa", href: "https://www.linkedin.com/in/santiago-cardona-nossa/", icon: <FaLinkedin size={18} /> },
+    { label: "Email", handle: "santiagocn08@gmail.com", href: "mailto:santiagocn08@gmail.com", icon: <FiMail size={18} /> },
   ];
+  const ref = useReveal<HTMLDivElement>();
 
   return (
     <section
       id="contact"
-      style={{ borderTop: "1px solid var(--border)", background: "var(--muted)" }}
+      className="relative overflow-hidden"
+      style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}
       aria-labelledby="contact-heading"
     >
-      <div className="max-w-6xl mx-auto px-6 py-24">
-        <SectionLabel text="// Contacto" />
+      {/* Ambient glow */}
+      <div
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] pointer-events-none"
+        style={{ background: "radial-gradient(ellipse, rgba(139,124,255,0.12) 0%, transparent 65%)", filter: "blur(40px)" }}
+      />
+      <div ref={ref} className="reveal relative max-w-6xl mx-auto px-6 py-24 md:py-32">
         <div className="grid md:grid-cols-2 gap-16 items-start">
           {/* Left — headline + links */}
           <div>
             <h2
               id="contact-heading"
-              className="font-display font-bold mb-4 leading-none"
-              style={{ fontSize: "clamp(2.5rem, 6vw, 4.5rem)", letterSpacing: "-0.03em" }}
+              className="font-display font-bold leading-[0.98] mb-6"
+              style={{ fontSize: "clamp(2.8rem, 7vw, 5rem)", letterSpacing: "-0.04em" }}
             >
               Construyamos
               <br />
               <span style={{ color: "var(--primary)" }}>algo juntos.</span>
             </h2>
-            <p
-              className="text-sm leading-relaxed mb-10"
-              style={{ color: "var(--muted-foreground)", maxWidth: "38ch" }}
-            >
+            <p className="text-sm md:text-base leading-relaxed mb-10" style={{ color: "var(--muted-foreground)", maxWidth: "40ch" }}>
               Disponible para proyectos freelance, colaboraciones y prácticas.{" "}
               <span style={{ color: "var(--foreground)" }}>Respuesta en menos de 24 horas.</span>
             </p>
@@ -1546,45 +1275,34 @@ function Contact() {
                   href={l.href}
                   target={l.href.startsWith("http") ? "_blank" : undefined}
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between p-4 group transition-all duration-200"
-                  style={{ border: "1px solid var(--border)" }}
-                  onMouseEnter={(e) =>
-                    ((e.currentTarget as HTMLElement).style.borderColor = "var(--primary)")
-                  }
-                  onMouseLeave={(e) =>
-                    ((e.currentTarget as HTMLElement).style.borderColor = "var(--border)")
-                  }
+                  className="group flex items-center justify-between p-4 rounded-xl transition-all duration-300"
+                  style={{ border: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.02)" }}
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(139,124,255,0.5)";
+                    (e.currentTarget as HTMLElement).style.background = "rgba(139,124,255,0.06)";
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.08)";
+                    (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.02)";
+                  }}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3.5">
                     <span style={{ color: "var(--primary)", display: "flex" }}>{l.icon}</span>
                     <div>
-                      <p
-                        className="font-mono-display text-xs tracking-widest uppercase mb-0.5"
-                        style={{ color: "var(--muted-foreground)" }}
-                      >
-                        {l.label}
-                      </p>
-                      <p className="font-mono-display text-sm font-bold">{l.handle}</p>
+                      <p className="font-mono text-[9px] tracking-[0.18em] uppercase mb-0.5" style={{ color: "var(--muted-foreground)" }}>{l.label}</p>
+                      <p className="text-sm font-medium">{l.handle}</p>
                     </div>
                   </div>
-                  <span
-                    className="font-mono-display text-lg transition-transform duration-200 group-hover:translate-x-1"
-                    style={{ color: "var(--primary)" }}
-                  >
-                    →
-                  </span>
+                  <FiArrowUpRight size={16} className="transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" style={{ color: "var(--muted-foreground)" }} />
                 </a>
               ))}
             </div>
           </div>
 
           {/* Right — form */}
-          <div>
-            <p
-              className="font-mono-display text-xs tracking-widest uppercase mb-6"
-              style={{ color: "var(--muted-foreground)" }}
-            >
-              // O escríbeme directamente
+          <div className="rounded-2xl p-7 md:p-9" style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)", backdropFilter: "blur(12px)" }}>
+            <p className="font-mono text-[10px] tracking-[0.2em] uppercase mb-7" style={{ color: "var(--muted-foreground)" }}>
+              O escríbeme directamente
             </p>
             <ContactForm />
           </div>
@@ -1597,20 +1315,11 @@ function Contact() {
 // ─── Footer ───────────────────────────────────────────────────────────────────
 function Footer() {
   return (
-    <footer
-      className="max-w-6xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-3"
-      style={{ borderTop: "1px solid var(--border)" }}
-    >
-      <span
-        className="font-mono-display text-xs"
-        style={{ color: "var(--muted-foreground)" }}
-      >
+    <footer className="max-w-6xl mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-3" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+      <span className="font-mono text-[10px] tracking-widest uppercase" style={{ color: "var(--muted-foreground)" }}>
         Santiago Cardona Nossa · Ibagué, Colombia · {new Date().getFullYear()}
       </span>
-      <span
-        className="font-mono-display text-xs"
-        style={{ color: "var(--muted-foreground)" }}
-      >
+      <span className="font-mono text-[10px] tracking-widest uppercase" style={{ color: "var(--muted-foreground)" }}>
         React · Vite · Tailwind CSS v4
       </span>
     </footer>
@@ -1625,11 +1334,11 @@ export default function App() {
         <Nav />
         <main>
           <Hero />
-          <About />
           <Projects />
           <Lab />
           <Motion />
           <Stack />
+          <About />
           <Contact />
         </main>
         <Footer />
