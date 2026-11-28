@@ -508,22 +508,6 @@ function Hero() {
           </a>
         </div>
 
-        {/* Stats */}
-        <div
-          className="flex flex-wrap gap-x-10 gap-y-4 mt-16 animate-hero-up"
-          style={{ animationDelay: "0.48s" }}
-        >
-          {[
-            { value: "7+", label: "Proyectos" },
-            { value: "Full", label: "Stack" },
-            { value: "∞", label: "Curiosidad" },
-          ].map((s) => (
-            <div key={s.label}>
-              <div className="font-display font-bold text-2xl" style={{ color: "var(--foreground)" }}>{s.value}</div>
-              <div className="font-mono text-[10px] tracking-widest uppercase mt-1" style={{ color: "var(--muted-foreground)" }}>{s.label}</div>
-            </div>
-          ))}
-        </div>
       </div>
 
     </section>
