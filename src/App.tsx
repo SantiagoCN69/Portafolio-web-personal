@@ -1023,7 +1023,7 @@ function Stack() {
   return (
     <section id="stack" className="max-w-6xl mx-auto px-6 py-24 md:py-32" aria-labelledby="stack-heading">
       <SectionHeader
-        title={<>Herramientas que uso<br /><span style={{ color: "var(--primary)" }}>a diario.</span></>}
+        title={<>Herramientas que<br /><span style={{ color: "var(--primary)" }}>uso.</span></>}
         description="Combino criterio de diseño (Figma, sistemas de diseño, accesibilidad WCAG) con ingeniería de software para construir productos que rinden bajo presión de usuarios reales."
       />
       <div ref={ref} className="reveal grid md:grid-cols-2 lg:grid-cols-3 gap-4" style={{ transitionDelay: "0.1s" }}>
