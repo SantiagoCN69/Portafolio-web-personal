@@ -865,6 +865,7 @@ interface Animation {
   title: string;
   description: string;
   gif?: string;
+  video?: string;
   accent: string;
   tool: string;
 }
@@ -887,6 +888,24 @@ const ANIMATIONS: Animation[] = [
     gif: "/animaciones-gifs/pokemon.gif",
     accent: "#f0a8bf",
     tool: "Animación tradicional",
+  },
+  {
+    id: "motion-03",
+    title: "Pokémon con fondo",
+    description:
+      "Pokémon corriendo con fondo ambiente animado en Animated.",
+    gif: "/animaciones-gifs/pokemon-con-fondo.gif",
+    accent: "#8fc7f0",
+    tool: "Animated",
+  },
+  {
+    id: "motion-04",
+    title: "Jueves de Sushi",
+    description:
+      "Video promocional animado para evento de sushi con estilo motion design moderno.",
+    video: "/jueves-de-sushi.mp4",
+    accent: "#f0a8e0",
+    tool: "After Effects",
   },
 ];
 
@@ -925,7 +944,14 @@ function AnimationCard({ animation }: { animation: Animation }) {
           className="w-full overflow-hidden"
           style={{ aspectRatio: "16 / 9", background: "#000", borderBottom: "1px solid rgba(255,255,255,0.06)" }}
         >
-          {animation.gif ? (
+          {animation.video ? (
+            <video
+              src={animation.video}
+              className="w-full h-full object-contain"
+              controls
+              preload="metadata"
+            />
+          ) : animation.gif ? (
             <img
               src={animation.gif}
               alt={animation.title}
