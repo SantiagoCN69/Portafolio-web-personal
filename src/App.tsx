@@ -903,7 +903,7 @@ const ANIMATIONS: Animation[] = [
     title: "Jueves de Sushi",
     description:
       "Video promocional animado para evento de sushi con estilo motion design moderno.",
-    video: "/jueves-de-sushi.mp4",
+    gif: "/animaciones-gifs/jueves de sushi.gif",
     accent: "#f0a8e0",
     tool: "After Effects",
   },
