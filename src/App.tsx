@@ -632,8 +632,7 @@ function Projects() {
                       <img
                         src={p.image}
                         alt={`Captura de ${p.name}`}
-                        className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 ease-out"
-                        style={{ transform: isActive ? "scale(1.04)" : "scale(1)" }}
+                        className="absolute inset-0 w-full h-full object-cover object-top"
                         loading="lazy"
                       />
                     )}
