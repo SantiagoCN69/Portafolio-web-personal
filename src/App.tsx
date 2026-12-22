@@ -244,6 +244,18 @@ function useReveal<T extends HTMLElement>() {
   return ref;
 }
 
+// ─── Media query hook ─────────────────────────────────────────────────────────
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = () => setMatches(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [query]);
+  return matches;
+}
+
 // ─── Spotlight hover (CSS vars --mx/--my) ─────────────────────────────────────
 function useSpotlight<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -534,224 +546,159 @@ function SectionHeader({ title, description }: { title: React.ReactNode; descrip
   );
 }
 
-// ─── Project Card ─────────────────────────────────────────────────────────────
-function ProjectCard({ project }: { project: Project }) {
-  const [expanded, setExpanded] = useState(false);
-  const { ref, onMouseMove } = useSpotlight<HTMLDivElement>();
-  const headerRef = useReveal<HTMLDivElement>();
-
-  return (
-    <div
-      ref={ref}
-      onMouseMove={onMouseMove}
-      className="spotlight-card rounded-2xl transition-all duration-500"
-      style={{
-        background: "var(--card)",
-        border: `1px solid ${expanded ? project.accent + "66" : "rgba(255,255,255,0.08)"}`,
-        boxShadow: expanded ? `0 20px 60px -20px ${project.accent}30` : "0 1px 2px rgba(0,0,0,0.3)",
-        ["--spotlight-color" as string]: project.accent + "1f",
-        transform: expanded ? "translateY(-2px)" : "none",
-      }}
-    >
-      {/* Image header */}
-      {project.image && (
-        <div className="relative overflow-hidden">
-          <img
-            src={project.image}
-            alt={`Captura de ${project.name}`}
-            className="w-full h-auto block transition-transform duration-700 ease-out"
-            style={{ transform: expanded ? "scale(1.02)" : "scale(1)" }}
-            loading="lazy"
-          />
-          <div
-            className="absolute inset-0"
-            style={{ background: `linear-gradient(to top, var(--card) 0%, transparent 45%)` }}
-          />
-        </div>
-      )}
-
-      <div className="p-6 md:p-8 relative z-10">
-        {/* Title row */}
-        <div className="flex items-start justify-between gap-4 mb-3">
-          <button
-            className="text-left flex-1"
-            onClick={() => setExpanded(!expanded)}
-            aria-expanded={expanded}
-          >
-            <h3 className="font-display font-bold text-2xl md:text-3xl leading-tight" style={{ letterSpacing: "-0.02em" }}>
-              {project.name}
-            </h3>
-            <p className="font-mono text-[11px] mt-2 tracking-wide" style={{ color: project.accent }}>
-              {project.tagline}
-            </p>
-          </button>
-          {project.siteUrl ? (
-            <a
-              href={project.siteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Abrir ${project.name}`}
-              className="flex items-center justify-center w-9 h-9 rounded-full flex-shrink-0 mt-1 transition-all duration-300"
-              style={{
-                border: `1px solid ${project.accent}55`,
-                color: project.accent,
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.background = project.accent;
-                (e.currentTarget as HTMLElement).style.color = "#0a0a14";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.background = "transparent";
-                (e.currentTarget as HTMLElement).style.color = project.accent;
-              }}
-            >
-              <FiArrowUpRight size={16} />
-            </a>
-          ) : (
-            <button
-              onClick={() => setExpanded(!expanded)}
-              aria-label={expanded ? "Cerrar detalles" : "Ver detalles"}
-              className="flex items-center justify-center w-9 h-9 rounded-full flex-shrink-0 mt-1 transition-all duration-300"
-              style={{
-                border: `1px solid ${expanded ? project.accent : "rgba(255,255,255,0.12)"}`,
-                color: project.accent,
-                transform: expanded ? "rotate(45deg)" : "rotate(0deg)",
-                background: expanded ? project.accent + "14" : "transparent",
-              }}
-            >
-              <FiArrowUpRight size={16} />
-            </button>
-          )}
-        </div>
-
-        {/* Metrics + stack — expand on click */}
-        <button
-          className="w-full text-left"
-          onClick={() => setExpanded(!expanded)}
-          aria-expanded={expanded}
-        >
-
-          {/* Metrics */}
-          {project.metrics.length > 0 && (
-            <div className="flex flex-wrap gap-x-8 gap-y-3 mt-5">
-              {project.metrics.map((m) => (
-                <div key={m.label}>
-                  <div className="font-display font-bold text-xl" style={{ color: project.accent }}>
-                    {m.icon ? <m.icon size={20} color={project.accent} aria-hidden="true" /> : m.value}
-                  </div>
-                  <div className="font-mono text-[10px] tracking-widest uppercase mt-0.5" style={{ color: "var(--muted-foreground)" }}>{m.label}</div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Stack */}
-          <div className="flex flex-wrap gap-2 mt-6">
-            {project.stack.slice(0, 6).map((s) => (
-              <span key={s} className="skill-tag">
-                <TechIcon label={s} size={11} />
-                {s}
-              </span>
-            ))}
-            {project.stack.length > 6 && (
-              <span className="skill-tag">+{project.stack.length - 6}</span>
-            )}
-          </div>
-        </button>
-
-        {/* Expanded detail */}
-        <div
-          className="overflow-hidden transition-all duration-500 ease-out"
-          style={{ maxHeight: expanded ? "2400px" : "0", opacity: expanded ? 1 : 0 }}
-        >
-          <div className="pt-7 mt-7" style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}>
-            <div className="grid md:grid-cols-2 gap-8 mb-8">
-              <div>
-                <p className="font-mono text-[10px] tracking-[0.2em] uppercase mb-3" style={{ color: project.accent }}>
-                  El problema
-                </p>
-                <p className="text-sm leading-relaxed" style={{ color: "var(--secondary-foreground)" }}>{project.problem}</p>
-              </div>
-              <div>
-                <p className="font-mono text-[10px] tracking-[0.2em] uppercase mb-3" style={{ color: project.accent }}>
-                  La solución
-                </p>
-                <p className="text-sm leading-relaxed" style={{ color: "var(--secondary-foreground)" }}>{project.solution}</p>
-              </div>
-            </div>
-
-            {/* Full stack */}
-            <div className="flex flex-wrap gap-2 mb-8">
-              {project.stack.map((s) => (
-                <span key={s} className="skill-tag">
-                  <TechIcon label={s} size={11} />
-                  {s}
-                </span>
-              ))}
-            </div>
-
-            {(project.siteUrl || project.repoUrl) && (
-              <div className="flex flex-wrap gap-3">
-                {project.siteUrl && (
-                  <a
-                    href={project.siteUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2 font-mono text-[11px] tracking-widest uppercase px-5 py-2.5 rounded-full font-medium transition-all duration-300"
-                    style={{ background: project.accent, color: "#0a0a14" }}
-                    onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.filter = "brightness(1.15)")}
-                    onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.filter = "none")}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    Probar ahora
-                    <FiArrowUpRight size={13} />
-                  </a>
-                )}
-                {project.repoUrl && (
-                  <a
-                    href={project.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 font-mono text-[11px] tracking-widest uppercase px-5 py-2.5 rounded-full transition-all duration-300"
-                    style={{ border: "1px solid var(--border)", color: "var(--muted-foreground)" }}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.3)";
-                      (e.currentTarget as HTMLElement).style.color = "var(--foreground)";
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLElement).style.borderColor = "var(--border)";
-                      (e.currentTarget as HTMLElement).style.color = "var(--muted-foreground)";
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <GitHubIcon size={13} />
-                    Ver código
-                  </a>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Flagship Projects ────────────────────────────────────────────────────────
+// ─── Projects 3D Carousel ────────────────────────────────────────────────────
 function Projects() {
-  const flagship = PROJECTS.filter((p) => p.category === "flagship");
-  const gridRef = useReveal<HTMLDivElement>();
+  const projects = PROJECTS.filter((p) => p.category === "flagship");
+  const [active, setActive] = useState(0);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const isMobile = useMediaQuery("(max-width: 767px)");
+  const revealRef = useReveal<HTMLDivElement>();
+  const n = projects.length;
+
+  const go = (i: number) => setActive(((i % n) + n) % n);
 
   return (
     <section id="projects" className="max-w-6xl mx-auto px-6 py-24 md:py-32">
       <SectionHeader
         title={<>Proyectos que resuelven<br /><span style={{ color: "var(--primary)" }}>problemas reales.</span></>}
-        description="Productos completos con métricas de impacto. Haz clic en cada tarjeta para ver el análisis Problema → Solución → Stack."
+        description="Haz clic en las tarjetas laterales para rotar el carrusel."
       />
-      <div ref={gridRef} className="reveal grid md:grid-cols-2 gap-5" style={{ transitionDelay: "0.1s" }}>
-        {flagship.map((p) => (
-          <ProjectCard key={p.id} project={p} />
-        ))}
+
+      <div ref={revealRef} className="reveal" style={{ transitionDelay: "0.1s" }}>
+        <div className="relative" style={{ perspective: "1400px" }}>
+          {/* Stage */}
+          <div className="relative mx-auto" style={{ height: isMobile ? "640px" : "500px" }}>
+            {projects.map((p, i) => {
+              let off = i - active;
+              if (off > n / 2) off -= n;
+              if (off < -n / 2) off += n;
+              const abs = Math.abs(off);
+              const isActive = off === 0;
+
+              return (
+                <div
+                  key={p.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => {
+                    if (isActive && p.siteUrl) {
+                      window.open(p.siteUrl, "_blank", "noopener,noreferrer");
+                    } else if (isActive && p.repoUrl) {
+                      window.open(p.repoUrl, "_blank", "noopener,noreferrer");
+                    } else {
+                      go(i);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      if (isActive && p.siteUrl) {
+                        window.open(p.siteUrl, "_blank", "noopener,noreferrer");
+                      } else if (isActive && p.repoUrl) {
+                        window.open(p.repoUrl, "_blank", "noopener,noreferrer");
+                      } else {
+                        go(i);
+                      }
+                    }
+                  }}
+                  aria-label={`Ver ${p.name}`}
+                  onMouseEnter={() => setHovered(i)}
+                  onMouseLeave={() => setHovered(null)}
+                  className="absolute left-1/2 top-1/2 block focus:outline-none"
+                  style={{
+                    width: isMobile ? "min(480px, 84vw)" : "min(820px, 92vw)",
+                    transform: isMobile
+                      ? `translate(-50%, -50%) translateY(calc(${off} * 100%)) translateZ(${-abs * 120}px) rotateX(${off * 32}deg) scale(${(isActive ? 1 : 1 - abs * 0.3) * (hovered === i && !isActive ? 1.14 : 1)})`
+                      : `translate(-50%, -50%) translateX(calc(${off} * 92%)) translateZ(${-abs * 150}px) rotateY(${off * -42}deg) scale(${(isActive ? 1 : 1 - abs * 0.3) * (hovered === i && !isActive ? 1.14 : 1)})`,
+                    transformStyle: "preserve-3d",
+                    zIndex: isActive ? 60 : hovered === i ? 55 : 50 - abs,
+                    opacity: abs > 1 ? 0 : 1 - abs * 0.12,
+                    pointerEvents: abs > 1 ? "none" : "auto",
+                    cursor: "pointer",
+                    transition: "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease",
+                  }}
+                >
+                  <div
+                    className="relative w-full rounded-2xl overflow-hidden transition-all duration-500"
+                    style={{
+                      aspectRatio: "2 / 1",
+                      background: "var(--card)",
+                      boxShadow: isActive
+                        ? `0 14px 44px -22px ${p.accent}30`
+                        : "0 6px 24px -16px rgba(0,0,0,0.5)",
+                    }}
+                  >
+                    {p.image && (
+                      <img
+                        src={p.image}
+                        alt={`Captura de ${p.name}`}
+                        className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 ease-out"
+                        style={{ transform: isActive ? "scale(1.04)" : "scale(1)" }}
+                        loading="lazy"
+                      />
+                    )}
+
+                    {/* Dark overlay on side cards */}
+                    <div
+                      className="absolute inset-0 pointer-events-none transition-opacity duration-500"
+                      style={{ background: "rgba(7,7,13,0.55)", opacity: isActive ? 0 : hovered === i ? 0.28 : 1 }}
+                    />
+
+                    {/* Bottom gradient */}
+                    <div
+                      className="absolute inset-0 pointer-events-none"
+                      style={{ background: "linear-gradient(to top, rgba(7,7,13,0.9) 0%, rgba(7,7,13,0.25) 42%, transparent 68%)" }}
+                    />
+
+                    {/* Bottom row: GitHub left · tech badges right */}
+                    <div className="absolute bottom-0 inset-x-0 flex items-end justify-between gap-3 p-4">
+                      {p.repoUrl ? (
+                        <a
+                          href={p.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`Código de ${p.name}`}
+                          className="flex items-center justify-center w-9 h-9 rounded-full flex-shrink-0 transition-all duration-300"
+                          style={{
+                            background: "rgba(7,7,13,0.72)",
+                            backdropFilter: "blur(8px)",
+                            border: `1px solid ${p.accent}55`,
+                            color: p.accent,
+                          }}
+                        >
+                          <GitHubIcon size={15} />
+                        </a>
+                      ) : (
+                        <span className="w-9 h-9 flex-shrink-0" />
+                      )}
+                      <div className="hidden md:flex flex-wrap gap-1.5 justify-end">
+                        {p.stack.slice(0, 4).map((s) => (
+                          <span
+                            key={s}
+                            className="skill-tag"
+                            style={{ fontSize: "0.6rem", padding: "3px 9px", background: "rgba(7,7,13,0.72)", backdropFilter: "blur(8px)" }}
+                          >
+                            <TechIcon label={s} size={10} active={isActive} />
+                            {s}
+                          </span>
+                        ))}
+                        {p.stack.length > 4 && (
+                          <span
+                            className="skill-tag"
+                            style={{ fontSize: "0.6rem", padding: "3px 9px", background: "rgba(7,7,13,0.72)", backdropFilter: "blur(8px)" }}
+                          >
+                            +{p.stack.length - 4}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );
