@@ -621,7 +621,7 @@ function Projects() {
                   <div
                     className="relative w-full rounded-2xl overflow-hidden transition-all duration-500"
                     style={{
-                      aspectRatio: "2 / 1",
+                      aspectRatio: "2.056 / 1",
                       background: "var(--card)",
                       boxShadow: isActive
                         ? `0 14px 44px -22px ${p.accent}30`
