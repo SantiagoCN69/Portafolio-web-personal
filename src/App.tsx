@@ -552,8 +552,11 @@ function Projects() {
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
   const isMobile = useMediaQuery("(max-width: 767px)");
+  const isNarrow = useMediaQuery("(max-width: 1150px)");
   const revealRef = useReveal<HTMLDivElement>();
   const n = projects.length;
+  const gapX = isNarrow ? 400 : 700;
+  const gapY = 190;
 
   const go = (i: number) => setActive(((i % n) + n) % n);
 
@@ -608,8 +611,8 @@ function Projects() {
                   style={{
                     width: isMobile ? "min(480px, 84vw)" : "min(820px, 92vw)",
                     transform: isMobile
-                      ? `translate(-50%, -50%) translateY(calc(${off} * 100%)) translateZ(${-abs * 120}px) rotateX(${off * 32}deg) scale(${(isActive ? 1 : 1 - abs * 0.3) * (hovered === i && !isActive ? 1.14 : 1)})`
-                      : `translate(-50%, -50%) translateX(calc(${off} * 92%)) translateZ(${-abs * 150}px) rotateY(${off * -42}deg) scale(${(isActive ? 1 : 1 - abs * 0.3) * (hovered === i && !isActive ? 1.14 : 1)})`,
+                      ? `translate(-50%, -50%) translateY(${off * gapY}px) translateZ(${-abs * 110}px) rotateX(${off * 26}deg) scale(${(isActive ? 1 : 1 - abs * 0.26) * (hovered === i && !isActive ? 1.1 : 1)})`
+                      : `translate(-50%, -50%) translateX(${off * gapX}px) translateZ(${-abs * 120}px) rotateY(${off * -34}deg) scale(${(isActive ? 1 : 1 - abs * 0.26) * (hovered === i && !isActive ? 1.1 : 1)})`,
                     transformStyle: "preserve-3d",
                     zIndex: isActive ? 60 : hovered === i ? 55 : 50 - abs,
                     opacity: abs > 1 ? 0 : 1 - abs * 0.12,
